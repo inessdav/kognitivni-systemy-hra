@@ -1,0 +1,2383 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hra na kognitivní systémy</title>
+<meta name="claude:search" content="Hravý trenažér na závěrečný test z Kognitivních systémů, funguje offline. Ke každému z 13 témat má tahák s pojmy, otočné kartičky, kvíz a/b/c/d s víc správnými odpověďmi, spojovačku pojmů na čas a bleskovku pravda nebo nepravda. Sbírá body, hvězdy a denní sérii, podobně jako Duolingo nebo Quizlet.">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kognitivní systémy">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#1b1d22">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f5f0,#12151a);--card:light-dark(#fff,#1c2027);--ink:light-dark(#1b1d22,#eceae4);--mute:light-dark(#60646c,#a3a7ae);--line:light-dark(#e2ded5,#2e333c);--soft:light-dark(#efebe2,#232831);--or:light-dark(#e0520f,#ff7a3d);--te:light-dark(#0b7f79,#3cc9c0);--bl:light-dark(#2453c7,#7aa2ff);--vi:light-dark(#8a3fb8,#c58af0);--ye:light-dark(#c98a00,#f5c04a);--ok:light-dark(#2e7d32,#6fcf73);--bad:light-dark(#c62828,#ff6b5e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0}
+button,textarea,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 16px;font-weight:700}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--te);outline-offset:2px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+.hide{display:none!important}
+.pri{background:var(--or);border-color:var(--or);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.row>button{flex:1 1 140px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--ink);color:var(--bg);padding:14px 0}
+header .wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header h1{font-size:24px;font-weight:800;cursor:pointer}
+.hud{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
+.hud span{background:color-mix(in srgb,var(--bg) 14%,transparent);border-radius:20px;padding:5px 12px;font-size:14px;font-weight:700;white-space:nowrap}
+.hud b{color:var(--or)}
+.lvl{height:4px;background:color-mix(in srgb,var(--bg) 18%,transparent)}.lvl i{display:block;height:100%;background:var(--or);transition:width .4s}
+</style>
+<header><div class="wrap"><h1 id="logo">Hra na kognitivní systémy</h1>
+<div class="hud"><span>Level <b id="lv">1</b></span><span><b id="xp">0</b> XP</span><span>Série <b id="st">0</b> dní</span><span><b id="dn">–</b> do testu</span></div></div></header>
+<div class="lvl"><i id="lvb" style="width:0"></i></div>
+
+<style>
+main{padding:22px 0 70px}
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:stretch}
+@media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero .big{background:var(--or);color:#fff;border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:10px}
+.hero h2{font-size:clamp(26px,4.5vw,38px)}
+.hero .big p{margin:0;opacity:.92}
+.hero .big button{background:#fff;color:#b13d06;border:0;align-self:flex-start}
+.hero .side{display:grid;gap:10px}
+.hero .side button{text-align:start;min-height:64px;display:flex;flex-direction:column;justify-content:center}
+.hero .side small{font-weight:500;color:var(--mute);font-size:13px}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px;margin-top:22px}
+.tc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;text-align:start;display:flex;flex-direction:column;gap:8px;min-height:120px;font-weight:700}
+.tc:hover{border-color:var(--or)}
+.tc .n{font-size:13px;color:var(--mute);font-weight:600}
+.stars{font-size:20px;letter-spacing:2px;color:var(--line);margin-top:auto}
+.stars b{color:var(--ye);font-weight:400}
+</style>
+<main class="wrap">
+<section id="v-home">
+ <div class="hero">
+  <div class="big"><h2>Sbírej hvězdy</h2><p>Každé téma má 4 hry a za každou dostaneš hvězdu. Začni tahákem, pak hraj. Krátké kolo trvá 2 až 3 minuty.</p><button id="cont">Pokračovat, kde mi to nejde</button></div>
+  <div class="side">
+   <button id="goBig">Velký test<small>15 otázek a/b/c/d ze všech témat + 1 otevřená</small></button>
+   <button id="goOpen">Otevřené otázky<small>Napiš odpověď, odškrtni body, pošli Claudovi</small></button>
+   <button id="goBlitzAll">Bleskovka ze všeho<small>45 sekund, pravda nebo nepravda</small></button>
+  </div>
+ </div>
+ <div class="tgrid" id="tg"></div>
+ <p style="margin-top:26px;font-size:13px;color:var(--mute)">Postup se ukládá jen v tomto prohlížeči. <button id="reset" style="min-height:34px;font-size:13px">Smazat postup</button></p>
+</section>
+
+<style>
+.back{margin-bottom:14px}
+.th{display:flex;flex-direction:column;gap:6px;margin-bottom:18px}
+.th h2{font-size:clamp(26px,4.5vw,40px)}
+.th p{margin:0;font-size:17px;color:var(--mute);max-width:70ch}
+.modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:12px}
+.md{border-radius:16px;padding:18px;text-align:start;min-height:130px;display:flex;flex-direction:column;gap:6px;color:#fff;border:0}
+.md h3{font-size:21px}
+.md span{font-weight:500;font-size:14px;opacity:.92}
+.md em{margin-top:auto;font-style:normal;font-size:14px;background:rgba(0,0,0,.18);border-radius:10px;padding:3px 10px;align-self:flex-start}
+</style>
+<section id="v-topic" class="hide">
+ <button class="back" data-home>← Všechna témata</button>
+ <div class="th"><h2 id="tT"></h2><p id="tH"></p></div>
+ <div class="modes" id="modes"></div>
+</section>
+
+<style>
+.gtop{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.gtop h2{font-size:22px}
+.gtop .sc{margin-left:auto;font-weight:800;font-size:18px}
+.pbar{height:8px;border-radius:4px;background:var(--soft);overflow:hidden;margin-bottom:16px}.pbar i{display:block;height:100%;background:var(--or);transition:width .3s}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,4vw,30px);max-width:820px;margin:0 auto}
+/* cheat sheet */
+.sheet{display:grid;gap:8px}
+.it{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.6fr);gap:12px;padding:10px 12px;border-radius:12px;background:var(--soft);cursor:pointer;text-align:start;border:0;font-weight:400;min-height:52px;align-items:center}
+.it b{font-weight:800}
+.it .d.cov{color:transparent;background:var(--line);border-radius:6px;user-select:none}
+@media(max-width:560px){.it{grid-template-columns:minmax(0,1fr)}}
+/* flashcard */
+.flip{perspective:1200px;max-width:640px;margin:0 auto;cursor:pointer}
+.fi{position:relative;min-height:300px;transition:transform .45s;transform-style:preserve-3d}
+.flip.on .fi{transform:rotateY(180deg)}
+.fs{position:absolute;inset:0;backface-visibility:hidden;border-radius:20px;padding:26px;display:flex;flex-direction:column;justify-content:center;gap:10px;border:1px solid var(--line)}
+.fs.f{background:var(--card);border-top:8px solid var(--bl)}
+.fs.b{background:var(--bl);color:#fff;transform:rotateY(180deg);font-size:17px}
+.fs .q{font-size:clamp(20px,3.4vw,27px);font-weight:800;line-height:1.25}
+.fs small{opacity:.7;font-size:13px}
+.hint{text-align:center;color:var(--mute);font-size:14px;margin:10px 0}
+/* quiz */
+.qq{font-size:clamp(20px,3.2vw,26px);font-weight:800;line-height:1.25;margin:0 0 6px}
+.qn{font-size:14px;color:var(--mute);margin-bottom:14px}
+.opts{display:grid;gap:10px}
+.op{display:flex;gap:12px;align-items:center;text-align:start;min-height:56px;font-weight:600;border-width:2px}
+.op .l{width:30px;height:30px;border-radius:8px;background:var(--soft);display:grid;place-items:center;flex:none;font-weight:800}
+.op.sel{border-color:var(--bl)}.op.sel .l{background:var(--bl);color:#fff}
+.op.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.op.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--card))}
+.op.miss{border-style:dashed;border-color:var(--ok)}
+.fb{margin-top:14px;padding:14px;border-radius:12px;font-weight:600}
+.fb.good{background:color-mix(in srgb,var(--ok) 15%,transparent)}.fb.bad{background:color-mix(in srgb,var(--bad) 13%,transparent)}
+.combo{color:var(--or)}
+/* match */
+.mg{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:10px}
+.mg .col{display:grid;gap:10px;align-content:start}
+.mb{text-align:start;font-weight:600;min-height:58px;padding:10px 12px;line-height:1.3;border-width:2px}
+.mb.t{font-weight:800}
+.mb.sel{border-color:var(--te);background:color-mix(in srgb,var(--te) 14%,var(--card))}
+.mb.done{visibility:hidden}
+.mb.err{animation:sh .35s;border-color:var(--bad)}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+/* blitz */
+.bz{text-align:center}
+.timer{font-size:46px;font-weight:900;color:var(--vi)}
+.bterm{font-size:clamp(24px,4vw,34px);font-weight:900;margin:14px 0 8px}
+.bdef{font-size:19px;min-height:84px;max-width:560px;margin:0 auto 18px}
+.bz .row button{min-height:64px;font-size:19px}
+.yes{background:var(--ok);border-color:var(--ok);color:#fff}.nob{background:var(--bad);border-color:var(--bad);color:#fff}
+.flash-ok{animation:fo .3s}.flash-no{animation:fn .3s}
+@keyframes fo{50%{background:color-mix(in srgb,var(--ok) 25%,var(--card))}}@keyframes fn{50%{background:color-mix(in srgb,var(--bad) 22%,var(--card))}}
+/* result */
+.res{text-align:center;padding:10px 0}
+.res .bigs{font-size:56px;color:var(--ye);letter-spacing:4px}
+.res h3{font-size:30px;margin:6px 0}
+.res p{color:var(--mute)}
+.wrongs{text-align:start;margin-top:16px}
+.wrongs details{border-top:1px solid var(--line);padding:8px 0}
+.wrongs summary{cursor:pointer;font-weight:700}
+/* open */
+textarea{width:100%;min-height:130px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);font-size:16px;resize:vertical}
+.chk{list-style:none;margin:12px 0 0;padding:14px;border-radius:12px;background:var(--soft);display:grid;gap:4px}
+.chk label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;padding:5px 2px}
+.chk input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--te)}
+.olist{display:grid;gap:10px}
+.olist button{text-align:start;font-weight:600;min-height:60px;padding:12px 16px;line-height:1.35}
+/* confetti */
+.cf{position:fixed;top:-12px;width:10px;height:14px;z-index:50;pointer-events:none;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:.7}}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:24px;font-weight:800;z-index:60;animation:tu 2.2s forwards}
+@keyframes tu{0%{opacity:0;transform:translate(-50%,10px)}10%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+</style>
+<section id="v-game" class="hide">
+ <div class="gtop"><button id="gBack">← Zpět</button><h2 id="gT"></h2><span class="sc" id="gS"></span></div>
+ <div class="pbar"><i id="gP" style="width:0"></i></div>
+ <div id="gBody"></div>
+</section>
+</main>
+
+<script>
+const TOPICS=["ÚVOD A HISTORIE", "JAK ZKOUMAT MYSL", "MOZEK A NERVOVÁ SOUSTAVA", "POZORNOST A VĚDOMÍ", "LIDSKÉ VIDĚNÍ", "VNÍMÁNÍ A ROZPOZNÁVÁNÍ OBJEKTŮ", "MENTÁLNÍ PŘEDSTAVY", "PAMĚŤ A UČENÍ", "REPREZENTACE ZNALOSTÍ", "ŘEŠENÍ PROBLÉMŮ", "JAZYK", "KOGNITIVNÍ SYSTÉMY A ROBOTIKA", "VÝVOJ A STÁRNOUCÍ MOZEK", "OTEVŘENÉ OTÁZKY"];
+const QA=[["s3q1", 0, "m", "Co je kognice a jak ji popsat", "Co je kognice?", "Procesy, kterými získáváme, ukládáme, vybavujeme a používáme znalosti: vnímání, pozornost, paměť, učení, jazyk, uvažování, rozhodování a jednání. Z latinského cognoscere = poznávat."], ["s3q2", 0, "m", "Co je kognice a jak ji popsat", "Proč ze stejného chování nelze usoudit na stejný mechanismus? Uveďte příklad.", "Ke stejnému výsledku vedou různé cesty: šachový program prohledává miliony tahů, velmistr rozpozná známé vzory. Proto srovnáváme i chyby, rychlost učení, zobecnění a vnitřní reprezentace."], ["s3q3", 0, "m", "Co je kognice a jak ji popsat", "Jaké jsou Marrovy tři úrovně popisu systému?", "Výpočetní (co systém řeší a proč) · algoritmická / reprezentační (jakým postupem a s jakými reprezentacemi) · implementační (v čem je to provedeno: neurony, křemík)."], ["s4q1", 0, "m", "Od filozofie k psychologii", "Jak se liší racionalismus a empirismus v názoru, odkud pochází poznání?", "Racionalisté (Descartes): z rozumu a logiky, část idejí je vrozená. Empiristé (Locke): ze zkušenosti a pozorování, mysl je na začátku „nepopsaná deska“. Dnes: vrozené předpoklady a učení."], ["s4q2", 0, "m", "Od filozofie k psychologii", "Kdo a kdy založil psychologii jako experimentální vědu a jakou metodu používal?", "Wilhelm Wundt, 1879, první psychologická laboratoř v Lipsku. Metoda: trénovaná introspekce (pozorování vlastních vjemů) spolu s měřením reakčních časů."], ["s4q3", 0, "m", "Od filozofie k psychologii", "Jaké jsou problémy introspekce?", "Je subjektivní a nedá se ověřit jiným pozorovatelem; nezachytí nevědomé a automatické procesy; samotné sebepozorování může proces změnit."], ["s5q1", 0, "m", "Psychologické směry", "Co tvrdil behaviorismus a proč nakonec nestačil?", "Zkoumat jen pozorovatelné chování: podnět → reakce, podmiňování (Pavlov, Watson, Skinner); mysl je černá skříňka. Nevysvětlil jazyk (Chomského kritika Skinnera, 1959), plánování ani paměť."], ["s5q2", 0, "m", "Psychologické směry", "Co je kognitivismus a co přinesla kognitivní revoluce?", "Myšlení je zpracování informace – výpočet nad vnitřními reprezentacemi. Vnitřní procesy lze zkoumat experimentem a modelem. Od 50. let: Chomsky, Newell a Simon, Miller → vzniká kognitivní věda."], ["s5q3", 0, "m", "Psychologické směry", "Čím se zabývala gestaltpsychologie?", "Vjem je celek, který není jen součtem částí. Popsala zákony perceptuální organizace (blízkost, podobnost, uzavření…) a ilustrovala je zrakovými iluzemi (Wertheimer, Köhler, Koffka)."], ["s6q1", 0, "e", "Historie a obory", "Co tvrdila frenologie a co z ní platí dodnes?", "Gall (kolem 1800): z tvaru lebky lze vyčíst povahu a nadání. To neplatí, ale přežila myšlenka, že různé funkce mají v mozku různá místa – potvrdil ji Broca (1861)."], ["s6q2", 0, "e", "Historie a obory", "Které obory tvoří kognitivní vědu?", "Psychologie, umělá inteligence, lingvistika, neurověda, filozofie a antropologie – zkoumají stejné otázky různými metodami."], ["s6q3", 0, "e", "Historie a obory", "Které osobnosti stály u vzniku kognitivní vědy?", "McCulloch a Pitts (model neuronu, 1943), Wiener (kybernetika), Turing, Miller (7 ± 2), Chomsky (jazyk), Newell a Simon (řešení problémů), Minsky."], ["s7q1", 1, "m", "Experiment a důkazy", "Co je nezávislá, závislá a matoucí proměnná? Uveďte příklad.", "Nezávislou měníme (délka seznamu slov), závislou měříme (počet vybavených slov, reakční čas, přesnost). Matoucí (intervenující) ovlivní výsledek mimo náš záměr (únava, pořadí) – omezíme ji kontrolou a náhodným přiřazením."], ["s7q2", 1, "m", "Experiment a důkazy", "Jaké tři zdroje důkazů o kognici máme?", "Chování (experimenty, reakční časy, chyby) · mozek (léze, zobrazování, záznam aktivity) · výpočetní modely (napodobí chování a předpovídají nové jevy)."], ["s7q3", 1, "m", "Experiment a důkazy", "Co je dvojitá disociace a proč je silnějším důkazem než jednoduchá?", "Pacient A má porušenou funkci X, ale Y ne; pacient B naopak. Jednoduchá disociace může znamenat jen to, že X je těžší úloha; dvojitá ukazuje oddělené mechanismy (např. Brocova vs. Wernickeova afázie)."], ["s8q1", 1, "m", "Metody kognitivní neurovědy", "Jak zjistíme, která oblast mozku zpracovává jakou informaci?", "Léze (pacienti po úrazu či mrtvici, pokusy na zvířatech) · zobrazování (fMRI, PET) · záznam (EEG, MEG, jednotlivé neurony) · stimulace (TMS, stimulace při operaci)."], ["s8q2", 1, "m", "Metody kognitivní neurovědy", "Které metody mají dobré časové a které dobré prostorové rozlišení?", "EEG/MEG: milisekundy, ale nepřesná poloha · fMRI: milimetry, ale sekundy · PET: pomalý, potřebuje radioaktivní látku · záznam z neuronů: obojí, ale invazivně."], ["s8q3", 1, "m", "Metody kognitivní neurovědy", "Proč záznam aktivity (fMRI, EEG) neprokáže, že oblast je pro funkci nutná?", "Ukáže jen souvislost: oblast může být aktivní i jako vedlejší účinek. Nutnost ukáže zásah – léze, TMS; u umělých sítí vyřazení části sítě."], ["s9q1", 1, "e", "Další metody", "Proč je zkoumání mysli „inverzní problém“?", "Vidíme jen chování a signály mozku a z nich odvozujeme skrytý mechanismus – přitom více různých mechanismů může dát stejné chování."], ["s9q2", 1, "e", "Další metody", "K čemu je výpočetní model?", "Musí být úplně a přesně popsán, takže odhalí mezery v teorii; vyrobí chování (chyby, časy), které porovnáme s lidmi, a předpoví nové výsledky."], ["s9q3", 1, "e", "Další metody", "Jaké metody psychologie znáte kromě experimentu?", "Pozorování, rozhovor, dotazník, kazuistika (případová studie), longitudinální a průřezová studie, introspekce."], ["s10q1", 2, "m", "Hlavní části nervové soustavy", "Jaké jsou hlavní části centrální nervové soustavy?", "Mícha · mozkový kmen (prodloužená mícha, Varolův most, střední mozek) · mozeček · mezimozek (thalamus, hypothalamus) · koncový mozek (hemisféry: kůra, bazální ganglia, hipokampus, amygdala)."], ["s10q2", 2, "m", "Hlavní části nervové soustavy", "K čemu slouží mozkový kmen a mozeček?", "Kmen: životní funkce (dýchání, srdce), bdělost, dráhy mezi mozkem a míchou. Mozeček: koordinace a načasování pohybu, rovnováha, učení pohybových dovedností opravou chyb."], ["s10q3", 2, "m", "Hlavní části nervové soustavy", "K čemu slouží thalamus a hypothalamus?", "Thalamus: přepojovací a filtrační stanice – smyslové informace (kromě čichu) jdou přes něj do kůry. Hypothalamus: motivace a rovnováha těla – hlad, žízeň, teplota, spánek; řídí hormony přes hypofýzu."], ["s11q1", 2, "m", "Podkorové struktury", "K čemu slouží hipokampus?", "Ukládání nových deklarativních vzpomínek (převod do dlouhodobé paměti) a prostorová orientace. Po jeho poškození člověk nedokáže ukládat nové vzpomínky."], ["s11q2", 2, "m", "Podkorové struktury", "K čemu slouží amygdala?", "Emoce, hlavně strach, a hodnocení, zda je podnět důležitý či nebezpečný; emoční učení (podmiňování strachu); posiluje zapamatování emočně silných událostí."], ["s11q3", 2, "m", "Podkorové struktury", "K čemu slouží bazální ganglia?", "Výběr a spouštění pohybů, učení zvyků a dovedností (procedurální paměť), učení z odměny (dopamin). Jejich porucha: Parkinsonova nemoc."], ["s12q1", 2, "m", "Mozková kůra", "Jaké laloky má mozková kůra a co hlavně zpracovávají?", "Týlní: vidění · spánkový: sluch, rozpoznávání objektů a tváří, porozumění řeči, paměť · temenní: hmat, poloha těla, prostor, pozornost · čelní: pohyb, plánování, rozhodování, tvorba řeči."], ["s12q2", 2, "m", "Mozková kůra", "Čím se liší primární, unimodální a multimodální asociační oblasti?", "Primární: první zpracování jedné modality (zraková V1, sluchová, somatosenzorická, motorická). Unimodální asociační: složitější zpracování téže modality (tvar, melodie). Multimodální: spojují více modalit s pamětí a emocemi."], ["s12q3", 2, "m", "Mozková kůra", "Které multimodální asociační oblasti znáte a k čemu slouží?", "Prefrontální: plánování, rozhodování, pracovní paměť · temenně-spánková: prostor, pozornost, jazyk · limbická: emoce a paměť."], ["s13q1", 2, "m", "Neuron, synapse a myelin", "Z jakých částí se skládá neuron a k čemu slouží synapse?", "Dendrity přijímají signály, tělo je sčítá, axon vede signál dál. Synapse je spojení mezi neurony; signál se přenáší neurotransmiterem, může budit i tlumit. Změna síly synapsí = učení."], ["s13q2", 2, "m", "Neuron, synapse a myelin", "Co je akční potenciál?", "Krátká změna napětí na membráně neuronu, která vznikne po překročení prahu („vše nebo nic“) a šíří se po axonu. Sílu podnětu neuron kóduje frekvencí vzruchů."], ["s13q3", 2, "m", "Neuron, synapse a myelin", "Co je myelin a čím se liší šedá a bílá hmota?", "Myelin izoluje axony; signál přeskakuje mezi Ranvierovými zářezy, a proto se šíří mnohem rychleji. Šedá hmota = těla neuronů (kůra, jádra), bílá = myelinizované axony (spoje)."], ["s14q1", 2, "m", "Dvě hemisféry", "Informace z kterého oka, ucha a ruky zpracovává pravá hemisféra?", "Z levého zorného pole obou očí, z levé strany těla (hmat, pohyb levé ruky) a ze sluchu obou uší (víc z levého). Hemisféry spojuje corpus callosum (svazek nervových vláken)."], ["s14q2", 2, "m", "Dvě hemisféry", "Co se stane, když se přeruší spojení hemisfér (rozdělený mozek)?", "Co je v levém zorném poli, vidí jen pravá hemisféra, která obvykle nemluví: pacient řekne „nic jsem neviděl“, ale levou rukou předmět vybere."], ["s14q3", 2, "m", "Dvě hemisféry", "V čem se levá a pravá hemisféra specializují?", "Levá u většiny lidí jazyk a jemné sekvence pohybů, pravá prostorová pozornost, tváře, intonace řeči. Jde o převahu, ne o „logickou“ a „kreativní“ polovinu."], ["s15q1", 2, "e", "Mapy, plasticita, vývoj", "Co je topografická mapa v mozkové kůře? Uveďte příklad.", "Sousední místa těla, sítnice nebo tónu jsou zpracována sousedními neurony: homunkulus v somatosenzorické a motorické kůře, mapa sítnice ve V1, mapa frekvencí ve sluchové kůře."], ["s15q2", 2, "e", "Mapy, plasticita, vývoj", "Co je plasticita mozku? Uveďte příklady.", "Schopnost měnit spoje a mapy: učení mění sílu synapsí; houslistům se zvětší mapa prstů levé ruky; u malých dětí se jazyk po poškození levé hemisféry přesune doprava."], ["s15q3", 2, "e", "Mapy, plasticita, vývoj", "Proč je pro vývoj vnímání důležité vlastní jednání?", "Koťata, která chodila sama, se naučila vnímat prostor; koťata vezená stejnou cestou pasivně ne (Held a Hein 1963). Vnímání se učí spolu s pohybem – i u robotů."], ["s16q1", 2, "e", "Neurony: biologické a umělé", "Čím se liší biologický neuron od umělého?", "Biologický sčítá vstupy v čase, posílá vzruchy se zpožděním, mění se a šetří energii; umělý počítá vážený součet a nelinearitu, synchronně, bez šumu."], ["s16q2", 2, "e", "Neurony: biologické a umělé", "Proč umělé sítě inspirované mozkem nejsou modelem mozku?", "Učí se jinak (zpětné šíření chyby), potřebují víc dat a energie a nemají stejnou architekturu. Podobnost výkonu neznamená podobnost mechanismu."], ["s17q1", 3, "m", "Selektivní pozornost", "Co je pozornost?", "Mechanismus výběru: aktivně zpracováváme omezené množství informací z obrovského množství, které máme k dispozici ze smyslů, z paměti a z vlastních myšlenek."], ["s17q2", 3, "m", "Selektivní pozornost", "Kde se projevuje selektivní pozornost? Uveďte příklady.", "Na večírku sledujeme jeden hovor, ale zaslechneme své jméno (cocktail party); dichotické poslouchání; Stroopův efekt; přehlédneme gorilu, když počítáme přihrávky."], ["s17q3", 3, "m", "Selektivní pozornost", "Čím se liší teorie časné a pozdní selekce?", "Broadbent (časný filtr): dál projde jen jeden kanál podle fyzikálních vlastností. Treismanová: ostatní kanály se jen zeslabí. Pozdní selekce: všechno se zpracuje až po význam, vybírá se až potom."], ["s18q1", 3, "m", "Vyhledávání a automatizace", "Jaký je rozdíl mezi detekcí signálu a vyhledáváním?", "Detekce: pasivně čekáme, zda se signál objeví (radarista, hlídač na monitoru). Vyhledávání: aktivně hledáme konkrétní cíl v prostředí (známou tvář v davu)."], ["s18q2", 3, "m", "Vyhledávání a automatizace", "Co říká teorie integrace rysů (Treismanová)?", "Jednoduché rysy (barva, orientace, pohyb) se zpracují paralelně, bez pozornosti – cíl „vyskočí“. Spojit rysy do objektu (červené a svislé) vyžaduje pozornost na dané místo → hledání je pomalejší."], ["s18q3", 3, "m", "Vyhledávání a automatizace", "Čím se liší automatické a kontrolované procesy? Co dělá nácvik?", "Automatické: rychlé, bez úsilí, těžko je zastavíme (čtení). Kontrolované: pomalé, postupné, potřebují pozornost. Nácvikem se proces automatizuje; zrychlení je nejdřív velké, pak čím dál menší."], ["s19q1", 3, "m", "Dělená pozornost a vědomí", "Existuje pevný limit, kolik úloh zvládneme současně?", "Ne pevný: záleží na podobnosti úloh a na nácviku. Řízení auta a hovor zvládneme lépe než psaní a čtení (obojí jazyk). I zkušený řidič ale při telefonování reaguje pomaleji."], ["s19q2", 3, "m", "Dělená pozornost a vědomí", "Co je slepota ke změně a co říká o tom, jak si pamatujeme scénu?", "Přehlédneme i velkou změnu ve scéně, pokud jí nevěnujeme pozornost. Vnitřní obraz scény je řídký, ne úplná fotografie; svět slouží jako „vnější paměť“."], ["s19q3", 3, "m", "Dělená pozornost a vědomí", "Co všechno myslíme slovem vědomí?", "Bdělost (úroveň vědomí: spánek, bdění, kóma) · obsah (čeho si jsme vědomi) · hlášení (co o tom dokážeme říct). U strojů: plynulé hlášení neznamená prožitek."], ["s20q1", 3, "e", "Priming a habituace", "Co je priming? Jaký je pozitivní a negativní?", "Pozitivní: podnět zpracujeme rychleji, když mu předchází související (chléb → máslo). Negativní: zpracujeme ho pomaleji, když jsme ho těsně předtím museli ignorovat."], ["s20q2", 3, "e", "Priming a habituace", "Jaký je rozdíl mezi habituací, senzitizací a dishabituací?", "Habituace: reakce na opakovaný nevýznamný podnět slábne (tikání hodin). Senzitizace: po silném podnětu reagujeme silněji i na slabé. Dishabituace: změna podnětu reakci obnoví (všimneme si, že hodiny přestaly tikat)."], ["s21q1", 4, "m", "Oko a sítnice", "Jak se nazývá místo nejostřejšího vidění a co je slepá skvrna?", "Žlutá skvrna (fovea) – jen čípky, nejostřejší vidění. Slepá skvrna – místo, kde z oka vychází zrakový nerv; nejsou v ní receptory. Nevidíme ji, protože mozek místo doplní."], ["s21q2", 4, "m", "Oko a sítnice", "Jaké dva typy fotoreceptorů máme a čím se liší?", "Tyčinky (~100 milionů): velmi citlivé, šero, nerozliší barvy, hlavně na okraji sítnice. Čípky (~6 milionů, 3 druhy): barva a ostrost, nahusto ve žluté skvrně."], ["s21q3", 4, "m", "Oko a sítnice", "Proč čípky dávají ostřejší obraz, i když jich je mnohem méně?", "Ve žluté skvrně jsou nahusto a každý má téměř vlastní spojení do mozku. Na tyčinky se sbíhá mnoho receptorů do jedné buňky – vyšší citlivost, ale horší rozlišení."], ["s22q1", 4, "m", "Od oka do kůry", "Co jsou sakády a k čemu slouží?", "Rychlé skokové pohyby očí (asi 3–4× za sekundu), které přivádějí důležitá místa do žluté skvrny. Mezi nimi oko fixuje. Kam se díváme, určuje úkol."], ["s22q2", 4, "m", "Od oka do kůry", "Jak putuje zraková informace z oka do kůry?", "Sítnice → zrakový nerv → chiasma → thalamus (corpus geniculatum laterale) → primární zraková kůra V1 v týlním laloku → vyšší zrakové oblasti (V4 barva, V5 pohyb, spánkový lalok objekty)."], ["s22q3", 4, "m", "Od oka do kůry", "Jak to, že každou polovinu zorného pole zpracovává opačná hemisféra?", "V chiasmatu se kříží vlákna z vnitřních (nosních) polovin sítnic. Levé zorné pole obou očí proto jde do pravé hemisféry a naopak."], ["s23q1", 4, "m", "Zrakové oblasti v kůře", "Co dělá primární zraková kůra (V1) a jak je uspořádaná?", "Leží v týlním laloku. Zachovává mapu sítnice (žlutá skvrna má zvětšené zastoupení). Neurony reagují na hrany určité orientace na určitém místě (Hubel a Wiesel); sloupce pro všechny orientace z jednoho místa tvoří hypersloupec."], ["s23q2", 4, "m", "Zrakové oblasti v kůře", "Jaké další zrakové oblasti máme a co zpracovávají?", "V2, V3: obrysy a tvar · V4: barva (a tvar) · V5 / MT: pohyb · dolní spánková kůra (IT): objekty, se zvláštním zpracováním tváří. Je to hierarchie, ale oblasti pracují současně a mají i zpětné spoje."], ["s23q3", 4, "m", "Zrakové oblasti v kůře", "Čím se liší poškození V1 od poškození vyšších zrakových oblastí?", "Po poškození V1 člověk nevidí v odpovídající části zorného pole (výpadek, slepota). Po poškození vyšších oblastí vidí, ale chybí mu určitá funkce: barva, pohyb nebo rozpoznání objektu → agnozie."], ["s24q1", 4, "m", "Dvě zrakové dráhy", "Co zpracovává ventrální a co dorzální zraková dráha?", "Ventrální (z týlního do spánkového laloku): co to je – tvar, barva, objekt, tvář. Dorzální (do temenního laloku): kde to je a jak na to sáhnout – poloha, pohyb, vedení ruky."], ["s24q2", 4, "m", "Dvě zrakové dráhy", "Jak víme, že ventrální a dorzální dráha jsou oddělené?", "Dvojitá disociace: pacientka D. F. (poškozená ventrální dráha) nepozná orientaci štěrbiny, ale přesně do ní vloží dopis; u optické ataxie (poškozená temenní kůra) je to naopak. Potvrzují to i léze u opic a zobrazování."], ["s24q3", 4, "m", "Dvě zrakové dráhy", "Proč říkáme, že vnímání je konstrukce, a ne kopie světa?", "Obraz na sítnici je dvojznačný (velikost × vzdálenost, barva × osvětlení). Mozek ho doplňuje očekáváním: slepá skvrna, barevná stálost, iluzorní obrysy, spor o barvu šatů."], ["s25q1", 4, "m", "Agnozie", "Co je agnozie a čím se liší od slepoty?", "Neschopnost rozpoznat objekty nebo osoby, které člověk zná, i když smysly fungují (pojem zavedl Freud). Slepý nevidí; agnostik vidí, ale nepozná, co to je – často to pozná hmatem nebo podle zvuku."], ["s25q2", 4, "m", "Agnozie", "Čím se liší aperceptivní a asociativní agnozie?", "Aperceptivní: nedokáže tvar ani správně vnímat – neobkreslí ho, nepřiřadí stejné tvary. Asociativní: vnímá správně a obkreslí, ale nepropojí to s významem – neví, co nakreslil."], ["s25q3", 4, "m", "Agnozie", "Co je prozopagnozie a jak se s ní lidé vyrovnávají?", "Porucha rozpoznávání tváří při zachovaném rozpoznávání objektů: pozná, že je to tvář, ale ne čí – ani svou v zrcadle. Orientuje se podle vlasů, hlasu, chůze. Příčina: poškození dolní spánkové a týlní kůry; existuje i vrozená forma."], ["s26q1", 4, "m", "Poruchy barvy, pohybu a prostoru", "Co je achromatopsie a jaké má příčiny?", "Ztráta barevného vidění – svět v odstínech šedi. Mozková: poškození oblasti V4. Vrozená: nefungují čípky v sítnici (často s citlivostí na světlo a horší ostrostí)."], ["s26q2", 4, "m", "Poruchy barvy, pohybu a prostoru", "Co je akinetopsie?", "Neschopnost vnímat pohyb po poškození V5 / MT: pohyb vypadá jako série fotografií. Pacientce L. M. nalévaný čaj „zamrzl“ a přetékal; nedokázala odhadnout rychlost aut."], ["s26q3", 4, "m", "Poruchy barvy, pohybu a prostoru", "Co je zanedbávání poloviny prostoru (neglect) a proč to není slepota?", "Po poškození pravé temenní kůry pacient přehlíží levou polovinu prostoru: jí z pravé půlky talíře, nakreslí půl ciferníku. Oči i V1 fungují – porušená je prostorová pozornost."], ["s27q1", 4, "e", "Doplňující otázky k poruchám vidění", "Co je simultanagnozie?", "Člověk vnímá vždy jen jeden objekt (nebo jedno slovo) najednou: pozná jednotlivé suroviny, ale nepozná, že jde o salátový bar."], ["s27q2", 4, "e", "Doplňující otázky k poruchám vidění", "Co poruchy vidění prozrazují o organizaci mozku?", "Že vidění není jedna schopnost, ale soubor oddělitelných procesů (barva, pohyb, tvar, tváře, prostor). Pozor: léze bývají nepřesné, deficit neznamená, že byl odstraněn jeden „modul“."], ["s28q1", 4, "e", "Doplňující otázky k vidění", "Čím se liší magnocelulární a parvocelulární dráha?", "Magno: velké buňky, rychlé, pohyb a kontrast, hlavně do dorzální dráhy. Parvo: malé buňky, detaily a barva, hlavně do ventrální dráhy."], ["s28q2", 4, "e", "Doplňující otázky k vidění", "Jak se liší vidění zvířat od lidského? Uveďte příklad.", "Včely vidí ultrafialové světlo, chřestýš vnímá teplo, kudlanka má víc druhů receptorů, pes jen dva druhy čípků. Každý druh vidí to, co potřebuje – i roboti mají senzory podle úkolu."], ["s29q1", 5, "m", "Organizace vjemu", "Jaké zákony perceptuální organizace popsala gestaltpsychologie?", "Figura a pozadí, blízkost, podobnost, dobré pokračování, uzavření, společný osud; vše směřuje k nejjednoduššímu tvaru (Prägnanz). Jsou to tendence, ne přísné zákony."], ["s29q2", 5, "m", "Organizace vjemu", "Čím se liší zpracování „zdola nahoru“ a „shora dolů“?", "Zdola nahoru: od rysů v obraze k objektu. Shora dolů: znalosti, očekávání a kontext mění vjem (stejný znak čteme jako B mezi písmeny a 13 mezi čísly). Vnímání používá obojí."], ["s29q3", 5, "m", "Organizace vjemu", "Jaká vodítka používáme pro vnímání hloubky?", "Monokulární: překrytí, relativní velikost, gradient textury, lineární perspektiva, pohybová paralaxa, stíny. Binokulární: rozdíl obrazů obou očí (disparita), sbíhání očí."], ["s30q1", 5, "m", "Teorie rozpoznávání objektů", "Popište Marrův model vidění.", "Obraz → hrubý náčrt (hrany, skvrny) → 2,5D náčrt (hloubka a orientace ploch z pohledu pozorovatele) → 3D model objektu nezávislý na úhlu pohledu → rozpoznání."], ["s30q2", 5, "m", "Teorie rozpoznávání objektů", "Co je teorie rozpoznávání pomocí komponent (geonů)?", "Biederman: objekty skládáme z asi 36 jednoduchých 3D tvarů – geonů (válec, kvádr, kužel…) – a jejich vztahů. Proto poznáme objekt i z neobvyklého úhlu nebo jako náčrt."], ["s30q3", 5, "m", "Teorie rozpoznávání objektů", "Co je afordance (Gibson)?", "Možnost jednání, kterou prostředí nabízí danému tělu: židle nabízí sezení, ucho hrnku uchopení. Vnímání slouží k jednání – proto je pojem důležitý i pro roboty."], ["s31q1", 5, "e", "Vnímání u lidí a strojů", "Jak mozek odhaduje velikost předmětu a kdy se splete?", "Kombinuje velikost obrazu na sítnici s odhadnutou vzdáleností (stálost velikosti). Když neplatí jeho předpoklad – Amesova místnost je šikmá, ale vypadá pravoúhle – lidé v rozích se zdají obří a malí."], ["s31q2", 5, "e", "Vnímání u lidí a strojů", "Čím se liší klasické počítačové vidění od hlubokého učení?", "Klasicky člověk navrhne příznaky (hrany, SIFT) a k nim klasifikátor; hluboká síť se příznaky naučí z dat. Její první vrstvy se podobají detektorům hran ve V1."], ["s31q3", 5, "e", "Vnímání u lidí a strojů", "Proč stejná přesnost sítě a člověka nemusí znamenat stejné vidění?", "Síť může použít zkratku: obrázek kočky se sloní texturou označí jako slona, protože se dívá na texturu, ne na tvar. Lidé a sítě dělají různé chyby."], ["s32q1", 6, "m", "Představy", "Co jsou mentální představy a k čemu je používáme?", "Reprezentace podnětu, který není přítomen. Používáme je při navigaci, plánování (jak postavit skříň), vybavování (kolik oken má váš dům), nácviku pohybu u sportovců, při denním snění."], ["s32q2", 6, "m", "Představy", "Čím se liší depiktivní (analogová) a propoziční teorie představ?", "Depiktivní (Kosslyn): představa je obraz v hlavě s prostorovými vlastnostmi. Propoziční (Pylyshyn): zažíváme obrazy, ale uloženy jsou jako abstraktní popisy (výroky)."], ["s32q3", 6, "m", "Představy", "Jaké důkazy podporují depiktivní a jaké propoziční teorii?", "Depiktivní: mentální rotace (čas roste s úhlem), prohlížení mapy v představě (čas roste se vzdáleností), představa aktivuje zrakovou kůru. Propoziční: dvojznačný obrázek (kachna/zajíc) v představě často nelze „přepnout“."], ["s33q1", 6, "e", "Doplňující otázky k představám", "Co je teorie duálního kódování (Paivio)?", "Dva propojené systémy: verbální (slova – logogeny) a obrazový (imageny). Konkrétní slova (jablko) si pamatujeme lépe než abstraktní (pravda), protože mají oba kódy."], ["s33q2", 6, "e", "Doplňující otázky k představám", "Jaký je rozdíl mezi iluzí a halucinací?", "Iluze: chybná interpretace skutečného podnětu. Halucinace: vjem bez podnětu."], ["s34q1", 7, "m", "Paměťové sklady", "Jaké typy paměti rozlišujeme podle doby uchování?", "Senzorická (méně než 1 s u zraku, pár sekund u sluchu) · krátkodobá / pracovní (sekundy až desítky sekund bez opakování) · dlouhodobá (prakticky neomezeně). Model Atkinsona a Shiffrina."], ["s34q2", 7, "m", "Paměťové sklady", "K čemu je senzorická paměť?", "Krátce drží celý vjem, aby pozornost mohla vybrat, co zpracovat dál, a aby se vjemy propojily v čase a mezi sakádami. Kapacita je velká, ale rychle mizí (Sperling)."], ["s34q3", 7, "m", "Paměťové sklady", "Kolik položek udržíme v krátkodobé paměti?", "Miller (1956): 7 ± 2; dnešní odhady (Cowan 2001): asi 4 shluky. Shlukování (FBI-ČVUT-USA) kapacitu prakticky zvětší."], ["s35q1", 7, "m", "Pracovní paměť a sériová pozice", "Z jakých částí se skládá pracovní paměť (Baddeley a Hitch)?", "Fonologická smyčka (zvuk a slova, vnitřní opakování) · vizuoprostorový náčrtník (obrazy, prostor) · centrální výkonnost (řídí pozornost) · epizodický buffer (spojí vše s dlouhodobou pamětí). Hlavně prefrontální kůra."], ["s35q2", 7, "m", "Pracovní paměť a sériová pozice", "Co popisuje U křivka (efekt sériové pozice)?", "Z naučeného seznamu si nejlépe pamatujeme první položky (efekt primarity – stihly se uložit do dlouhodobé paměti) a poslední (efekt novosti – jsou ještě v krátkodobé paměti)."], ["s35q3", 7, "m", "Pracovní paměť a sériová pozice", "Jaké typy dlouhodobé paměti rozlišujeme a které části mozku s nimi souvisejí?", "Deklarativní: epizodická a sémantická (hipokampus → kůra). Nedeklarativní: procedurální (bazální ganglia, mozeček), priming (kůra), podmiňování (amygdala, mozeček), habituace (reflexní dráhy). Squire 1987."], ["s36q1", 7, "m", "Ukládání a ztráta vzpomínek", "Jaký je rozdíl mezi epizodickou a sémantickou pamětí?", "Epizodická: osobní zážitky s místem a časem („co jsem dělal na Silvestra“). Sémantická: obecná fakta a pojmy („Praha je hlavní město“). Tulving."], ["s36q2", 7, "m", "Ukládání a ztráta vzpomínek", "Co se stane s pamětí po poškození hipokampu?", "Člověk nedokáže ukládat nové deklarativní vzpomínky; starší vzpomínky, krátkodobá paměť a učení dovedností zůstanou. Pacient H. M. se učil zrcadlové kreslení, ale nepamatoval si, že to kdy trénoval."], ["s36q3", 7, "m", "Ukládání a ztráta vzpomínek", "Jaký je rozdíl mezi anterográdní a retrográdní amnézií?", "Anterográdní: nelze ukládat nové vzpomínky od úrazu dál. Retrográdní: ztráta vzpomínek na dobu před úrazem, často hlavně těsně před ním."], ["s37q1", 7, "m", "Kódování a vybavení", "Co říká teorie úrovní zpracování?", "Čím hlouběji informaci zpracujeme (význam > zvuk > vzhled), tím lépe si ji zapamatujeme. Craik a Lockhart; pomáhá i propojení s tím, co už víme."], ["s37q2", 7, "m", "Kódování a vybavení", "Proč si vybavíme lépe v podobné situaci, v jaké jsme se učili?", "Specificita kódování: s informací se uloží i kontext, který pak slouží jako nápověda. Potápěči si slova naučená pod vodou vybavili lépe pod vodou."], ["s37q3", 7, "m", "Kódování a vybavení", "Čím se liší reproduktivní a rekonstruktivní vybavování?", "Reproduktivní: přesné zopakování. Rekonstruktivní: vzpomínku skládáme z útržků a schémat → chyby: sugestivní otázka změní výpověď svědka („narazila“ vs. „vrazila“), konfabulace."], ["s38q1", 7, "e", "Učení a konsolidace", "Co je Hebbovo pravidlo a dlouhodobá potenciace?", "Synapse se posílí, když presynaptický neuron opakovaně přispívá k aktivaci postsynaptického („co pálí spolu, spojí se“). Dlouhodobá potenciace (LTP) je buněčný mechanismus učení, poprvé popsaný v hipokampu."], ["s38q2", 7, "e", "Učení a konsolidace", "Co je konsolidace a jakou roli hraje spánek?", "Postupné zpevnění vzpomínky. Hipokampus ukládá epizody rychle, kůra z nich pomalu, i ve spánku přehráváním, vytahuje pravidelnosti. Umělé sítě bez přehrávání staré znalosti „katastroficky zapomínají“."], ["s38q3", 7, "e", "Učení a konsolidace", "Co signalizuje dopamin při učení?", "Chybu predikce odměny: neočekávaná odměna → výboj; očekávaná → nic; očekávaná, ale nepřišla → pokles. Stejný princip používá učení posilováním."], ["s39q1", 7, "e", "Doplňující otázky k paměti", "Co je záblesková paměť a je přesná?", "Živá vzpomínka na šokující událost (kde jsem byl, když…). Lidé jsou si jí velmi jistí, ale její obsah se v čase mění podobně jako u jiných vzpomínek."], ["s39q2", 7, "e", "Doplňující otázky k paměti", "Kde se natrvalo ukládají deklarativní vzpomínky?", "V asociačních oblastech kůry. Hipokampus je potřeba hlavně při ukládání a konsolidaci; proto po jeho poškození zůstanou starší vzpomínky zachované."], ["s40q1", 8, "m", "Data, informace, znalosti", "Jaký je rozdíl mezi daty, informacemi a znalostmi?", "Data: surové hodnoty (37,8). Informace: data s kontextem a významem (teplota pacienta 37,8 °C). Znalost: informace propojená se zkušeností, podle které lze jednat (zvýšená teplota → možná infekce, sledovat)."], ["s40q2", 8, "m", "Data, informace, znalosti", "Jaké přístupy k reprezentaci znalostí znáte?", "Logika, pravidla, sémantické sítě, rámce / schémata / scénáře, konekcionistické (distribuované) reprezentace, ontologie, vektorová vnoření (embeddingy)."], ["s40q3", 8, "m", "Data, informace, znalosti", "Jaký je rozdíl mezi konceptem, kategorií, schématem a scénářem?", "Koncept: mentální reprezentace třídy věcí (pes). Kategorie: skupina věcí, které koncept zahrnuje. Schéma: struktura znalostí o situaci s „okénky“ (ordinace: lékař, stůl, čekárna). Scénář: schéma posloupnosti událostí (restaurace)."], ["s41q1", 8, "m", "Koncepty a kategorie", "Jak lze koncept definovat: definujícími rysy, prototypem a exempláři?", "Definující rysy: nutné a postačující vlastnosti (svobodný = neženatý muž) – pro většinu konceptů (hra, židle) je nenajdeme. Prototyp: průměrný typický představitel. Exempláře: uložené konkrétní případy."], ["s41q2", 8, "m", "Koncepty a kategorie", "Co je efekt typičnosti?", "Některé členy kategorie jsou „lepší“ než jiné: že vrabec je pták, ověříme rychleji než u tučňáka a vybavíme ho dřív (Rosch). Příslušnost ke kategorii je odstupňovaná."], ["s41q3", 8, "m", "Koncepty a kategorie", "Jaké úrovně kategorií rozlišujeme? Uveďte příklad.", "Nadřazená (zvíře) · základní (pes) · podřazená (bernardýn). Základní úroveň používáme nejčastěji, rozpoznáme ji nejrychleji a děti se ji učí první."], ["s42q1", 8, "m", "Logika a usuzování", "Co je dedukce, indukce a abdukce? Uveďte příklady.", "Dedukce: z obecného nutně konkrétní (všichni lidé jsou smrtelní, Sokrates je člověk → je smrtelný). Indukce: z případů obecné pravidlo (všechny labutě, co znám, jsou bílé → všechny jsou bílé). Abdukce: nejlepší vysvětlení (tráva je mokrá → asi pršelo)."], ["s42q2", 8, "m", "Logika a usuzování", "Co je modus ponens a modus tollens? Jak si s nimi lidé poradí?", "Ponens: platí-li „když p, pak q“ a platí p → platí q (lidé zvládají). Tollens: neplatí q → neplatí p (lidé často chybují). Častá chyba: z q usoudit na p (potvrzení důsledku)."], ["s42q3", 8, "m", "Logika a usuzování", "Usuzují lidé podle formální logiky? Uveďte doklad.", "Spíš ne: Wasonovu úlohu s kartami (D, K, 3, 7) vyřeší asi 10 % lidí, stejnou logiku s pravidlem o pivu a věku většina. Rozhoduje obsah a zkušenost, ne jen forma."], ["s43q1", 8, "m", "Sítě, pravidla a konekcionismus", "Co je sémantická síť a jak v ní funguje šíření aktivace?", "Uzly = pojmy, hrany = vztahy (je, má, umí). Vlastnosti jsou uloženy co nejvýš v hierarchii, proto „kanár je zvíře“ ověříme pomaleji než „kanár je pták“. Šíření aktivace k sousedním pojmům vysvětluje priming."], ["s43q2", 8, "m", "Sítě, pravidla a konekcionismus", "Jak reprezentují znalost pravidla a jaké mají výhody a nevýhody?", "KDYŽ podmínka, PAK akce. Výhody: srozumitelná, modulární, dají se kontrolovat. Nevýhody: křehká, píše je člověk, špatně zachytí výjimky a nejistotu. Používají je expertní systémy a kognitivní architektury."], ["s43q3", 8, "m", "Sítě, pravidla a konekcionismus", "Čím se liší symbolická a konekcionistická reprezentace?", "Symbolická: jeden symbol = jeden pojem, čitelná, snadno se kombinuje. Konekcionistická: znalost je ve vahách sítě, pojem = vzorec aktivity mnoha jednotek; učí se z dat, zobecňuje, snese šum, ale špatně se čte."], ["s44q1", 8, "e", "Doplňující otázky k reprezentaci", "Podle jakých kritérií hodnotíme přístupy k reprezentaci znalostí?", "Reprezentační mohutnost (co dokáže vyjádřit) · výpočetní mohutnost (jak efektivně se s ní pracuje) · psychologická přijatelnost · neurologická přijatelnost · praktická použitelnost."], ["s44q2", 8, "e", "Doplňující otázky k reprezentaci", "Jak scénáře ovlivňují, co si zapamatujeme?", "Doplňují paměť: po příběhu o návštěvě lékaře si lidé „pamatují“ i typické kroky, které v textu nebyly (Bower, Black a Turner 1979)."], ["s44q3", 8, "e", "Doplňující otázky k reprezentaci", "Co je ontologie a k čemu je robotovi?", "Formální popis tříd, vlastností a vztahů (šroubovák je nástroj, slouží ke šroubování). Robot z ní odvodí, co o objektu platí, i když ho vidí poprvé."], ["s45q1", 9, "m", "Řešení problémů", "Jaký je rozdíl mezi reproduktivním a produktivním myšlením? Příklad.", "Reproduktivní: použijeme známý postup (domů jedu stejně jako minule). Produktivní: vytváříme nové řešení (vyřešíme novou hádanku)."], ["s45q2", 9, "m", "Řešení problémů", "Co je vhled a co je funkční fixace?", "Vhled: náhlé nalezení řešení po restrukturaci problému („aha!“). Funkční fixace: vidíme předmět jen v jeho obvyklé funkci – nenapadne nás použít krabičku od připínáčků jako držák svíčky."], ["s45q3", 9, "m", "Řešení problémů", "Co je pozitivní a negativní transfer? Uveďte příklady.", "Pozitivní: dřívější zkušenost řešení usnadní (kdo umí na kole, naučí se na motorce). Negativní: ztíží (naučený postup na novou úlohu nesedí; přechod na klávesnici s jiným rozložením)."], ["s46q1", 9, "e", "Doplňující otázky k řešení problémů", "Proč je těžké vyřešit úlohu devíti teček čtyřmi čarami?", "Lidé si sami přidají nevyslovené omezení – nevyjet z pomyslného čtverce. Řešení přijde až se změnou reprezentace problému."], ["s46q2", 9, "e", "Doplňující otázky k řešení problémů", "Jaký je rozdíl mezi algoritmem a heuristikou?", "Algoritmus zaručí řešení (projde všechny možnosti), ale může být pomalý. Heuristika je „pravidlo palce“: rychlá, ale nemusí vždy uspět."], ["s47q1", 10, "m", "Stavba jazyka", "Co je symbol a jaký je rozdíl mezi syntaxí a sémantikou?", "Symbol: znak (zvuk, slovo), který zastupuje něco jiného a s věcí se nepodobá. Syntax: pravidla skládání slov do vět. Sémantika: význam slov a vět."], ["s47q2", 10, "m", "Stavba jazyka", "Jakých pět úrovní jazyka rozlišujeme?", "Fonologie (zvuky) → morfologie (stavba slov) → syntax (věty) → sémantika (význam) → pragmatika (co mluvčí míní v dané situaci)."], ["s47q3", 10, "m", "Stavba jazyka", "Jak probíhá osvojování jazyka u dítěte?", "Rozlišování zvuků (do ~1 roku se zúží na mateřský jazyk) → žvatlání → první slova (~1 rok) → rychlý růst slovní zásoby (~1,5 roku) → dvouslovné věty (~2 roky) → gramatika."], ["s48q1", 10, "m", "Jak se jazyk učíme", "Jaké argumenty použil Chomsky pro vrozenost jazyka?", "Chudoba podnětu: dítě slyší jen správné věty a málo oprav, a přesto se naučí gramatiku · rychlost a jednotnost osvojení · děti samy vytvoří jazyk (kreolština, nikaragujský znakový jazyk) · specifické poruchy jazyka."], ["s48q2", 10, "m", "Jak se jazyk učíme", "Jak děti najdou hranice slov v souvislé řeči?", "Ze statistiky: slabiky uvnitř slova jdou po sobě častěji než slabiky přes hranici slov. Osmiměsíční děti to zachytí po dvou minutách poslechu (Saffranová 1996)."], ["s48q3", 10, "m", "Jak se jazyk učíme", "Jak dítě pozná, k čemu se nové slovo vztahuje?", "Slovo může znamenat cokoli (Quinův „gavagai“). Pomáhají omezení (slovo = celý objekt, nové slovo = nový objekt) a sdílená pozornost: dítě sleduje, kam se dospělý dívá a ukazuje."], ["s49q1", 10, "m", "Jazyk v mozku", "Kde jsou hlavní jazykové oblasti a k čemu slouží?", "U většiny lidí v levé hemisféře: Brocova oblast (čelní lalok) – tvorba řeči, gramatika; Wernickeova (spánkový lalok) – porozumění. Spojuje je obloukový svazek."], ["s49q2", 10, "m", "Jazyk v mozku", "Proč je jazyk hlavně v levé hemisféře a co dělá pravá?", "Levá hemisféra je pro jazyk dominantní u ~95 % praváků a u většiny leváků. Pravá zpracovává intonaci (prozódii) a emoce v řeči: po jejím poškození člověk mluví i rozumí, ale bez emocí a nepozná ironii."], ["s49q3", 10, "m", "Jazyk v mozku", "Může se jazyk přesunout do pravé hemisféry?", "Ano, u malých dětí po poškození levé hemisféry se jazyk vyvine vpravo (plasticita). Čím později, tím méně často a méně úplně."], ["s50q1", 10, "m", "Afázie", "Co je afázie?", "Ztráta schopnosti tvořit nebo rozumět jazyku po poškození mozku (mrtvice, úraz), obvykle levé hemisféry. Nejde o poruchu sluchu ani svalů: postižený slyší a hlasivky i jazyk fungují."], ["s50q2", 10, "m", "Afázie", "Pacient mluví pomalu a s námahou, vynechává gramatická slova („Já… unavený… dnes… práce“), ale rozumí. O jakou afázii jde a kde je poškození?", "Brocova (expresivní) afázie: poškození Brocovy oblasti v dolní části levého čelního laloku, která řídí tvorbu řeči a gramatiku. Porozumění je relativně dobré."], ["s50q3", 10, "m", "Afázie", "Pacient mluví plynule a gramaticky, ale nesmyslně, a nerozumí pokynům. O jakou afázii jde a kde je poškození?", "Wernickeova (receptivní) afázie: poškození Wernickeovy oblasti v zadní části levého horního spánkového závitu, která převádí zvuk slov na význam. Postižený si své chyby často neuvědomuje."], ["s51q1", 10, "m", "Modely jazyka v mozku", "Popište Wernickeův–Geschwindův model: co se děje, když opakujeme slyšené slovo?", "Sluchová kůra → Wernickeova oblast (porozumění) → obloukový svazek → Brocova oblast (plán řeči) → motorická kůra → svaly. Při čtení vede vstup ze zrakové kůry přes úhlový závit. Dnes je model považován za zjednodušený."], ["s51q2", 10, "m", "Modely jazyka v mozku", "Co by podle tohoto modelu způsobilo přerušení obloukového svazku?", "Porozumění (Wernicke) i plynulá řeč (Broca) zůstanou, ale člověk nedokáže zopakovat slyšené slovo nebo větu – chybí spojení mezi nimi. Takovou poruchu (kondukční afázii) model předpověděl."], ["s51q3", 10, "m", "Modely jazyka v mozku", "Jak klasický model nahrazuje model dvou drah (Hickok a Poeppel)?", "Ventrální dráha ve spánkovém laloku: zvuk → význam (porozumění), spíš oboustranně. Dorzální dráha do čelního laloku: zvuk → artikulace (opakování, učení výslovnosti), převážně vlevo. Broca a Wernicke jsou uzly širší sítě."], ["s52q1", 10, "m", "Jazyk, myšlení a význam", "Je jazyk totéž co myšlení?", "Ne: lidé s těžkou (globální) afázií počítají, hrají šachy, řeší logické úlohy; jazyková síť je při nich téměř neaktivní. U jazykových modelů: plynulá gramatika neznamená usuzování ani model světa."], ["s52q2", 10, "m", "Jazyk, myšlení a význam", "Co je problém ukotvení symbolů?", "Symboly vysvětlené jen dalšími symboly nemají význam (Searlův čínský pokoj, Harnad 1990). Význam vyžaduje vazbu na vnímání a jednání."], ["s52q3", 10, "m", "Jazyk, myšlení a význam", "Co je pragmatika? Uveďte příklad.", "Význam v konkrétní situaci, tj. co mluvčí myslí, ne co doslova říká: „Je tu zima“ = zavři okno. „Podej mi tohle tam“ dává smysl jen s gestem a scénou."], ["s53q1", 10, "e", "Doplňující otázky k afáziím", "Co je globální afázie?", "Po rozsáhlém poškození levé hemisféry je těžce narušena tvorba i porozumění řeči. Přesto mohou být zachovány nejazykové schopnosti – počítání, logika, chápání druhých."], ["s53q2", 10, "e", "Doplňující otázky k afáziím", "Proč se klasický model Broca–Wernicke dnes považuje za překonaný?", "Celé funkce nelze přiřadit jedné oblasti; zobrazování našlo další oblasti (dolní temenní lalůček); poškození jen Brocovy oblasti dává mírnější, přechodnou afázii – těžký obraz vyžaduje rozsáhlejší poškození."], ["s54q1", 10, "e", "Doplňující otázky k jazyku", "Co je anafora a proč k ní potřebujeme znalost světa?", "Odkaz na dříve zmíněné (on, ji, ten). „Policisté zatkli demonstranty, protože se báli násilí / protože násilí vyvolávali.“ Kdo se bál a kdo vyvolával, rozhodne jen znalost světa."], ["s54q2", 10, "e", "Doplňující otázky k jazyku", "Jak se zpracuje zvuk v uchu?", "Bubínek → kladívko, kovadlinka, třmínek (zesílení) → hlemýžď: membrána se rozkmitá na různých místech podle frekvence → sluchový nerv → thalamus → primární sluchová kůra (mapa frekvencí)."], ["s55q1", 10, "e", "Jazyk, myšlení a jazykové modely", "Ovlivňuje jazyk, jak vnímáme svět?", "Jen trochu: jazyk s jinými názvy barev mění rychlost a hranice rozlišování (Berinmo), ale vnímání neurčuje. Silná verze Whorfovy hypotézy neplatí."], ["s55q2", 10, "e", "Jazyk, myšlení a jazykové modely", "Rozumí jazykový model jazyku?", "Ovládá formu (gramatiku, styl), ale porozumění vyžaduje ukotvení v jednání a vnímání a funkční kompetenci (usuzování). Plynulý text sám porozumění nedokazuje."], ["s56q1", 11, "m", "Kognitivní systémy", "Co je kognitivní systém a proč potřebujeme kognitivní roboty?", "Systém, který vnímá, učí se, předvídá důsledky, jedná a přizpůsobuje se. Roboti v domácnosti či nemocnici pracují v nejistém, proměnlivém prostředí s neúplnou znalostí – nelze jim všechno předem naprogramovat."], ["s56q2", 11, "m", "Kognitivní systémy", "Jaký je rozdíl mezi kognitivistickým, konekcionistickým a enaktivním přístupem?", "Kognitivistický: znalost vložíme jako symboly a pravidla. Konekcionistický: pevná struktura sítě, znalosti se učí z dat. Enaktivní: struktury i znalosti vznikají vlastní interakcí těla s prostředím."], ["s56q3", 11, "m", "Kognitivní systémy", "Co je emergence? Uveďte příklad.", "Interakcí mnoha prvků vznikne kvalitativně nový vzor, který nelze pochopit jako součet částí: tvar hejna ptáků, mraveniště, vědomí z neuronů (Camazine 2006)."], ["s57q1", 11, "e", "Doplňující otázky ke kognitivní robotice", "Jakých pět prvků mají enaktivní systémy?", "Autonomie · vtělení (embodiment) · emergence · zkušenost · vytváření významu (sense-making)."], ["s57q2", 11, "e", "Doplňující otázky ke kognitivní robotice", "Co znamená, že kognice je vtělená?", "Co a jak se systém naučí, závisí na jeho těle a senzorech: ruka určuje, co lze uchopit; robot bez těla nemá ke slovu „těžký“ vlastní zkušenost."], ["s57q3", 11, "e", "Doplňující otázky ke kognitivní robotice", "Co je kognitivní architektura?", "Pevná „infrastruktura mysli“: paměti, reprezentace, rozhodovací cyklus a učení, které zůstávají stejné pro různé úlohy. Mění se jen naučené znalosti."], ["s58q1", 12, "m", "Vývoj a stárnutí", "Proč mozek po narození roste, když nové neurony téměř nepřibývají?", "Při narození má asi čtvrtinu hmotnosti dospělého mozku. Rostou synapse a dendrity a hlavně myelin; myelinizace postupuje od smyslových k asociačním oblastem a končí až v dospělosti (prefrontální kůra)."], ["s58q2", 12, "m", "Vývoj a stárnutí", "Jak se mozek mění se stárnutím?", "Úbytek kůry (hlavně prefrontální a hipokampu), šedé hmoty od dospívání, bílé po ~40 letech; méně dendritických trnů a dopaminu; horší prokrvení; oxidační stres a poškození DNA."], ["s58q3", 12, "m", "Vývoj a stárnutí", "Které kognitivní funkce se stárnutím slábnou a které zůstávají?", "Slábne rychlost zpracování, pracovní a epizodická paměť a dělená pozornost. Zůstává nebo roste slovní zásoba a obecné znalosti (sémantická paměť)."], ["s59q1", 12, "m", "Poruchy mozku", "Co se děje v mozku při Alzheimerově nemoci?", "Hromadí se beta-amyloid (plaky) a tau (klubka), zanikají synapse a neurony. Začíná ve spánkovém laloku u hipokampu → první příznak bývá porucha ukládání nových vzpomínek."], ["s59q2", 12, "m", "Poruchy mozku", "Co se děje v mozku při Parkinsonově nemoci?", "Zanikají neurony v substantia nigra, které dodávají dopamin do bazálních ganglií → třes, ztuhlost, potíže se zahájením pohybu."], ["s59q3", 12, "m", "Poruchy mozku", "Je autismus neurodegenerativní onemocnění?", "Ne, je to neurovývojová odlišnost: mozek se od začátku vyvíjí jinak (často víc krátkých a méně dlouhých spojů). Vakcíny autismus nezpůsobují."], ["s60q1", 12, "e", "Doplňující otázky", "Co je ALS a jak může pomoci technika?", "Zanikají motorické neurony v kůře i míše → postupné ochrnutí, myšlení zůstává. Rozhraní mozek–počítač umožní ovládat kurzor či robotickou ruku nebo dekódovat řeč."], ["s61q1", 13, "o", "Popište, navrhněte, zdůvodněte", "Popište, co se děje v nervové soustavě od chvíle, kdy uvidíte letící tenisový míček, až po jeho odpálení.", "Sítnice → thalamus → V1 → dorzální dráha (poloha a rychlost míčku) do temenního laloku; ventrální: co to je. Předpověď dráhy míčku; premotorická a motorická kůra plánují úder, bazální ganglia vyberou naučený pohyb, mozeček ho načasuje a opraví; mícha → svaly; zpětná vazba z těla. Nácvikem se pohyb automatizuje."], ["s62q1", 13, "o", "Popište, navrhněte, zdůvodněte", "Navrhněte architekturu robota, který se naučí třídit prádlo. Co bude předem dané a co naučené? Proč?", "Předem dané: bezpečnostní reflexy (zastav při nárazu), základní vidění (hrany, hloubka), pohybové primitivy, odměna / cíl, pozornost k pohybu. Naučené: druhy prádla, úchop různých látek, přání uživatele, nová slova. Zdůvodnění: vrozené = rychlé a bezpečné, naučené = přizpůsobivé. Srovnejte s novorozencem."], ["s63q1", 13, "o", "Popište, navrhněte, zdůvodněte", "Robot má splnit pokyn „Podej mi ten hrnek tam“. Které kognitivní funkce potřebuje a jak spolupracují?", "Vnímání (najít a rozpoznat hrnky), pozornost (sledovat gesto a pohled), jazyk a pragmatika (který „ten“, kam je „tam“), paměť (můj hrnek), afordance (uchopit za ucho), plánování pohybu, zeptat se, když si není jistý."], ["s63q2", 13, "o", "Popište, navrhněte, zdůvodněte", "Navrhněte experiment, který ukáže, zda má pracovní paměť oddělené části pro slova a pro obrazy.", "Dvojí úloha: pamatovat si slova nebo polohy a současně buď opakovat „bla-bla“ (zatíží fonologickou smyčku), nebo ťukat do vzoru (zatíží náčrtník). Nezávislá proměnná: druh souběžné úlohy; závislá: počet vybavených položek. Očekávání: rušení jen ve stejné modalitě → dvojitá disociace."], ["s64q1", 13, "o", "Popište, navrhněte, zdůvodněte", "Člověk a neuronová síť poznají kočku na fotce stejně přesně. Navrhněte test, zda to dělají stejně.", "Porovnat chyby (tvar vs. textura), odolnost vůči šumu a rozmazání, zobecnění na kresby a siluety, množství dat potřebných k učení, čas odpovědi vs. obtížnost, co se stane po vyřazení části systému."], ["s64q2", 13, "o", "Popište, navrhněte, zdůvodněte", "Pacient má po mrtvici poškozenou levou hemisféru kolem Brocovy oblasti. Jaké potíže očekáváte a jak je ověříte?", "Pomalá, namáhavá řeč s chybami v gramatice, porozumění spíš zachované; slabost pravé strany těla. Testy: pojmenování obrázků, opakování vět, plnění pokynů (porozumění), síla a pohyb pravé ruky."], ["s65q1", 13, "o", "Popište, navrhněte, zdůvodněte", "Jak by si měl robot pamatovat, co zažil, a co ví obecně? Jak by mezi tím převáděl?", "Epizody s časem a místem (co se stalo kdy) vs. obecné znalosti (hrnky bývají v kuchyni). Z opakovaných epizod vytahovat pravidelnosti (přehrávání, „spánek“), zapomínat nepodstatné, nepřepsat staré znalosti – analogie hipokampu a kůry."], ["s65q2", 13, "o", "Popište, navrhněte, zdůvodněte", "Asistenční robot pro seniory: které změny kognice se stárnutím by měl zohlednit a jak?", "Pomalejší zpracování → klidné tempo, jeden pokyn naráz; slabší epizodická a pracovní paměť → připomínky, opakování; zachovaná slovní zásoba; horší sluch a zrak → hlasitost, kontrast; počáteční demence → trpělivost, bezpečnost."], ["s66q1", 13, "o", "Popište, navrhněte, zdůvodněte", "Dítě i robot se učí nová slova. Co má dítě k dispozici a robotu to často chybí?", "Sdílená pozornost (pohled, ukazování), sociální zpětná vazba, tělo a manipulace s věcmi, omezení pro význam slov, statistika řeči, propojení mnoha smyslů, roky postupného učení. Robot musí slova ukotvit ve vlastním vnímání a jednání."], ["s66q2", 13, "o", "Popište, navrhněte, zdůvodněte", "Je slepota ke změně chyba, nebo výhoda? Diskutujte pro člověka a pro robota.", "Výhoda: šetří zdroje – nepamatujeme si scénu, když se můžeme znovu podívat. Nevýhoda: přehlédneme důležitou změnu (řízení auta). Robot: aktivní vnímání a selektivní pozornost šetří výpočet, ale bezpečnostní podněty musí hlídat vždy."]];
+</script>
+<script>
+// Game content per topic (same order as TOPICS). h = one-line takeaway, p = [term, exact slide text], m = quiz [question, options, correct indices, explanation]
+const G=[
+{
+"h": "Kognice = jak získáváme, ukládáme a používáme znalosti. Stejné chování neznamená stejný mechanismus.",
+"p": [
+[
+"Kognice",
+"Procesy, kterými získáváme, ukládáme, vybavujeme a používáme znalosti: vnímání, pozornost, paměť, učení, jazyk, uvažování, rozhodování a jednání. Z latinského cognoscere = poznávat."
+],
+[
+"Marrovy 3 úrovně",
+"Výpočetní (co systém řeší a proč) · algoritmická / reprezentační (jakým postupem a s jakými reprezentacemi) · implementační (v čem je to provedeno: neurony, křemík)."
+],
+[
+"Racionalismus",
+"Racionalisté (Descartes): z rozumu a logiky, část idejí je vrozená."
+],
+[
+"Empirismus",
+"Empiristé (Locke): ze zkušenosti a pozorování, mysl je na začátku „nepopsaná deska“."
+],
+[
+"Wundt 1879",
+"Wilhelm Wundt, 1879, první psychologická laboratoř v Lipsku. Metoda: trénovaná introspekce (pozorování vlastních vjemů) spolu s měřením reakčních časů."
+],
+[
+"Behaviorismus",
+"Zkoumat jen pozorovatelné chování: podnět → reakce, podmiňování (Pavlov, Watson, Skinner); mysl je černá skříňka."
+],
+[
+"Kognitivismus",
+"Myšlení je zpracování informace – výpočet nad vnitřními reprezentacemi."
+],
+[
+"Gestaltpsychologie",
+"Vjem je celek, který není jen součtem částí. Popsala zákony perceptuální organizace (blízkost, podobnost, uzavření…) a ilustrovala je zrakovými iluzemi (Wertheimer, Köhler, Koffka)."
+],
+[
+"Frenologie",
+"Gall (kolem 1800): z tvaru lebky lze vyčíst povahu a nadání. To neplatí, ale přežila myšlenka, že různé funkce mají v mozku různá místa – potvrdil ji Broca (1861)."
+],
+[
+"Chomsky 1959",
+"Nevysvětlil jazyk (Chomského kritika Skinnera, 1959), plánování ani paměť."
+]
+],
+"m": [
+[
+"Které úrovně patří do Marrova popisu systému?",
+[
+"Výpočetní",
+"Algoritmická / reprezentační",
+"Behaviorální",
+"Implementační"
+],
+[
+0,
+1,
+3
+],
+"Marr: výpočetní, algoritmická a implementační úroveň. Behaviorální mezi ně nepatří."
+],
+[
+"Kdo založil první psychologickou laboratoř a kdy?",
+[
+"Locke, 1690",
+"Wundt, 1879",
+"Broca, 1861",
+"Skinner, 1959"
+],
+[
+1
+],
+"Wilhelm Wundt, Lipsko 1879, introspekce + reakční časy."
+],
+[
+"Jaké jsou problémy introspekce?",
+[
+"Je subjektivní, nedá se ověřit",
+"Nezachytí nevědomé procesy",
+"Sebepozorování může proces změnit",
+"Je příliš drahá"
+],
+[
+0,
+1,
+2
+],
+"Cena problém není. Subjektivita, nevědomé procesy a ovlivnění procesu ano."
+],
+[
+"Proč nestačil behaviorismus?",
+[
+"Nevysvětlil jazyk",
+"Nevysvětlil plánování a paměť",
+"Neuměl měřit chování",
+"Odmítal experimenty"
+],
+[
+0,
+1
+],
+"Behaviorismus měřil chování a dělal experimenty, ale nevysvětlil jazyk (Chomsky), plánování ani paměť."
+],
+[
+"Které obory tvoří kognitivní vědu?",
+[
+"Psychologie",
+"Umělá inteligence",
+"Lingvistika",
+"Neurověda"
+],
+[
+0,
+1,
+2,
+3
+],
+"Všechny. K tomu ještě filozofie a antropologie."
+],
+[
+"Co z frenologie platí dodnes?",
+[
+"Povahu lze vyčíst z lebky",
+"Různé funkce mají v mozku různá místa",
+"Velikost lebky určuje inteligenci",
+"Nic"
+],
+[
+1
+],
+"Přežila myšlenka lokalizace funkcí, potvrdil ji Broca (1861)."
+],
+[
+"Proč ze stejného chování nelze usoudit na stejný mechanismus?",
+[
+"Ke stejnému výsledku vedou různé cesty",
+"Chování nelze měřit",
+"Šachový program a velmistr hrají stejně, ale jinak",
+"Mechanismus je vždy stejný"
+],
+[
+0,
+2
+],
+"Program prohledává miliony tahů, velmistr pozná vzory. Proto srovnáváme i chyby, rychlost učení, zobecnění."
+]
+]
+},
+{
+"h": "Mysl zkoumáme přes chování, mozek a modely. Nutnost oblasti ukáže jen zásah (léze, TMS).",
+"p": [
+[
+"Nezávislá proměnná",
+"Nezávislou měníme (délka seznamu slov)"
+],
+[
+"Závislá proměnná",
+"závislou měříme (počet vybavených slov, reakční čas, přesnost)"
+],
+[
+"Matoucí proměnná",
+"Matoucí (intervenující) ovlivní výsledek mimo náš záměr (únava, pořadí) – omezíme ji kontrolou a náhodným přiřazením."
+],
+[
+"Dvojitá disociace",
+"Pacient A má porušenou funkci X, ale Y ne; pacient B naopak. Jednoduchá disociace může znamenat jen to, že X je těžší úloha; dvojitá ukazuje oddělené mechanismy (např. Brocova vs. Wernickeova afázie)."
+],
+[
+"EEG / MEG",
+"EEG/MEG: milisekundy, ale nepřesná poloha"
+],
+[
+"fMRI",
+"fMRI: milimetry, ale sekundy"
+],
+[
+"TMS",
+"Nutnost ukáže zásah – léze, TMS; u umělých sítí vyřazení části sítě."
+],
+[
+"Inverzní problém",
+"Vidíme jen chování a signály mozku a z nich odvozujeme skrytý mechanismus – přitom více různých mechanismů může dát stejné chování."
+],
+[
+"Výpočetní model",
+"Musí být úplně a přesně popsán, takže odhalí mezery v teorii; vyrobí chování (chyby, časy), které porovnáme s lidmi, a předpoví nové výsledky."
+]
+],
+"m": [
+[
+"Jaké tři zdroje důkazů o kognici máme?",
+[
+"Chování",
+"Mozek",
+"Výpočetní modely",
+"Intuice výzkumníka"
+],
+[
+0,
+1,
+2
+],
+"Chování, mozek a výpočetní modely."
+],
+[
+"Která metoda má nejlepší časové rozlišení?",
+[
+"fMRI",
+"EEG",
+"PET",
+"Pozorování"
+],
+[
+1
+],
+"EEG/MEG měří v milisekundách. fMRI je v sekundách."
+],
+[
+"Proč fMRI neprokáže, že oblast je pro funkci nutná?",
+[
+"Ukáže jen souvislost",
+"Oblast může být aktivní jako vedlejší účinek",
+"fMRI je moc pomalé",
+"Nutnost ukáže jen zásah"
+],
+[
+0,
+1,
+3
+],
+"Záznam = korelace. Nutnost ukáže léze nebo TMS."
+],
+[
+"Proč je dvojitá disociace silnější než jednoduchá?",
+[
+"Jednoduchá může znamenat jen, že X je těžší úloha",
+"Dvojitá ukazuje oddělené mechanismy",
+"Dvojitá potřebuje víc pacientů, tak je přesnější",
+"Jednoduchá je vždy chyba"
+],
+[
+0,
+1
+],
+"Typický příklad: Brocova vs. Wernickeova afázie."
+],
+[
+"V experimentu měníme délku seznamu a měříme počet vybavených slov. Počet slov je:",
+[
+"Nezávislá proměnná",
+"Závislá proměnná",
+"Matoucí proměnná",
+"Kontrolní skupina"
+],
+[
+1
+],
+"Měříme = závislá. Měníme = nezávislá."
+],
+[
+"Které metody jsou psychologické metody kromě experimentu?",
+[
+"Dotazník",
+"Kazuistika",
+"Longitudinální studie",
+"Rozhovor"
+],
+[
+0,
+1,
+2,
+3
+],
+"Všechny, plus pozorování a introspekce."
+]
+]
+},
+{
+"h": "Mozek je hierarchie: kmen drží život, mozeček načasuje pohyb, kůra plánuje. Učení = změna synapsí.",
+"p": [
+[
+"Mozkový kmen",
+"Kmen: životní funkce (dýchání, srdce), bdělost, dráhy mezi mozkem a míchou."
+],
+[
+"Mozeček",
+"Mozeček: koordinace a načasování pohybu, rovnováha, učení pohybových dovedností opravou chyb."
+],
+[
+"Thalamus",
+"Thalamus: přepojovací a filtrační stanice – smyslové informace (kromě čichu) jdou přes něj do kůry."
+],
+[
+"Hypothalamus",
+"Hypothalamus: motivace a rovnováha těla – hlad, žízeň, teplota, spánek; řídí hormony přes hypofýzu."
+],
+[
+"Hipokampus",
+"Ukládání nových deklarativních vzpomínek (převod do dlouhodobé paměti) a prostorová orientace."
+],
+[
+"Amygdala",
+"Emoce, hlavně strach, a hodnocení, zda je podnět důležitý či nebezpečný; emoční učení (podmiňování strachu); posiluje zapamatování emočně silných událostí."
+],
+[
+"Bazální ganglia",
+"Výběr a spouštění pohybů, učení zvyků a dovedností (procedurální paměť), učení z odměny (dopamin). Jejich porucha: Parkinsonova nemoc."
+],
+[
+"Týlní lalok",
+"Týlní: vidění"
+],
+[
+"Temenní lalok",
+"temenní: hmat, poloha těla, prostor, pozornost"
+],
+[
+"Čelní lalok",
+"čelní: pohyb, plánování, rozhodování, tvorba řeči."
+],
+[
+"Akční potenciál",
+"Krátká změna napětí na membráně neuronu, která vznikne po překročení prahu („vše nebo nic“) a šíří se po axonu. Sílu podnětu neuron kóduje frekvencí vzruchů."
+],
+[
+"Myelin",
+"Myelin izoluje axony; signál přeskakuje mezi Ranvierovými zářezy, a proto se šíří mnohem rychleji."
+],
+[
+"Corpus callosum",
+"Hemisféry spojuje corpus callosum (svazek nervových vláken)."
+],
+[
+"Plasticita",
+"Schopnost měnit spoje a mapy: učení mění sílu synapsí; houslistům se zvětší mapa prstů levé ruky; u malých dětí se jazyk po poškození levé hemisféry přesune doprava."
+]
+],
+"m": [
+[
+"Které struktury patří k mozkovému kmeni?",
+[
+"Prodloužená mícha",
+"Varolův most",
+"Střední mozek",
+"Thalamus"
+],
+[
+0,
+1,
+2
+],
+"Thalamus je mezimozek."
+],
+[
+"Která smyslová informace NEjde do kůry přes thalamus?",
+[
+"Zrak",
+"Sluch",
+"Čich",
+"Hmat"
+],
+[
+2
+],
+"Čich jde mimo thalamus."
+],
+[
+"Co má na starost hypothalamus?",
+[
+"Hlad a žízeň",
+"Teplotu těla",
+"Spánek",
+"Porozumění řeči"
+],
+[
+0,
+1,
+2
+],
+"Řeč ne. Hypothalamus = rovnováha těla a hormony."
+],
+[
+"Pacient nedokáže ukládat nové vzpomínky. Co je nejspíš poškozené?",
+[
+"Amygdala",
+"Hipokampus",
+"Mozeček",
+"Týlní lalok"
+],
+[
+1
+],
+"Hipokampus převádí nové deklarativní vzpomínky do dlouhodobé paměti."
+],
+[
+"Porucha které struktury způsobuje Parkinsonovu nemoc?",
+[
+"Bazální ganglia",
+"Hipokampus",
+"Mozeček",
+"Amygdala"
+],
+[
+0
+],
+"Bazální ganglia nedostávají dopamin ze substantia nigra."
+],
+[
+"Co platí o šedé a bílé hmotě?",
+[
+"Šedá = těla neuronů",
+"Bílá = myelinizované axony",
+"Šedá = myelin",
+"Kůra je bílá hmota"
+],
+[
+0,
+1
+],
+"Šedá: těla (kůra, jádra). Bílá: spoje."
+],
+[
+"Pacient s rozděleným mozkem vidí předmět v levém zorném poli. Co se stane?",
+[
+"Řekne, že nic neviděl",
+"Levou rukou předmět vybere",
+"Předmět pojmenuje",
+"Nevidí ho vůbec"
+],
+[
+0,
+1
+],
+"Vidí to pravá hemisféra, která obvykle nemluví, ale ovládá levou ruku."
+],
+[
+"Jak neuron kóduje sílu podnětu?",
+[
+"Výškou akčního potenciálu",
+"Frekvencí vzruchů",
+"Délkou axonu",
+"Počtem dendritů"
+],
+[
+1
+],
+"Akční potenciál je vše nebo nic, síla = frekvence."
+],
+[
+"Co ukázal pokus Helda a Heina s koťaty?",
+[
+"Pro vnímání prostoru je důležité vlastní jednání",
+"Koťata vidí jen pohyb",
+"Pasivně vezená koťata se naučila stejně",
+"Vnímání je čistě vrozené"
+],
+[
+0
+],
+"Vnímání se učí spolu s pohybem, i u robotů."
+]
+]
+},
+{
+"h": "Pozornost je výběr. Rysy vyskočí samy, spojení rysů stojí pozornost. Vnitřní obraz scény je řídký.",
+"p": [
+[
+"Pozornost",
+"Mechanismus výběru: aktivně zpracováváme omezené množství informací z obrovského množství, které máme k dispozici ze smyslů, z paměti a z vlastních myšlenek."
+],
+[
+"Cocktail party efekt",
+"Na večírku sledujeme jeden hovor, ale zaslechneme své jméno (cocktail party); dichotické poslouchání; Stroopův efekt; přehlédneme gorilu, když počítáme přihrávky."
+],
+[
+"Broadbent",
+"Broadbent (časný filtr): dál projde jen jeden kanál podle fyzikálních vlastností."
+],
+[
+"Treismanová (útlum)",
+"Treismanová: ostatní kanály se jen zeslabí."
+],
+[
+"Pozdní selekce",
+"Pozdní selekce: všechno se zpracuje až po význam, vybírá se až potom."
+],
+[
+"Teorie integrace rysů",
+"Jednoduché rysy (barva, orientace, pohyb) se zpracují paralelně, bez pozornosti – cíl „vyskočí“. Spojit rysy do objektu (červené a svislé) vyžaduje pozornost na dané místo → hledání je pomalejší."
+],
+[
+"Automatický proces",
+"Automatické: rychlé, bez úsilí, těžko je zastavíme (čtení)."
+],
+[
+"Slepota ke změně",
+"Přehlédneme i velkou změnu ve scéně, pokud jí nevěnujeme pozornost. Vnitřní obraz scény je řídký, ne úplná fotografie; svět slouží jako „vnější paměť“."
+],
+[
+"Priming",
+"Pozitivní: podnět zpracujeme rychleji, když mu předchází související (chléb → máslo). Negativní: zpracujeme ho pomaleji, když jsme ho těsně předtím museli ignorovat."
+],
+[
+"Habituace",
+"Habituace: reakce na opakovaný nevýznamný podnět slábne (tikání hodin)."
+],
+[
+"Dishabituace",
+"Dishabituace: změna podnětu reakci obnoví (všimneme si, že hodiny přestaly tikat)."
+]
+],
+"m": [
+[
+"Které jevy ukazují selektivní pozornost?",
+[
+"Cocktail party efekt",
+"Stroopův efekt",
+"Neviditelná gorila",
+"Akční potenciál"
+],
+[
+0,
+1,
+2
+],
+"Akční potenciál je o neuronu, ne o pozornosti."
+],
+[
+"Podle Treismanové se nesledované kanály:",
+[
+"Úplně odfiltrují",
+"Jen zeslabí",
+"Zpracují stejně jako sledovaný",
+"Uloží do dlouhodobé paměti"
+],
+[
+1
+],
+"Teorie útlumu. Broadbent = úplný filtr."
+],
+[
+"Hledáš červený svislý pruh mezi červenými vodorovnými a zelenými svislými. Co platí?",
+[
+"Cíl vyskočí sám",
+"Hledání je pomalejší, potřebuje pozornost",
+"Jde o spojení rysů",
+"Čas nezávisí na počtu prvků"
+],
+[
+1,
+2
+],
+"Konjunkce rysů = sériové hledání s pozorností."
+],
+[
+"Co platí o automatických procesech?",
+[
+"Jsou rychlé",
+"Potřebují hodně pozornosti",
+"Těžko je zastavíme",
+"Vznikají nácvikem"
+],
+[
+0,
+2,
+3
+],
+"Pozornost potřebují kontrolované procesy."
+],
+[
+"Existuje pevný limit, kolik úloh zvládneme naráz?",
+[
+"Ano, vždy 2",
+"Ne, záleží na podobnosti úloh",
+"Ne, záleží na nácviku",
+"Ano, 7 ± 2"
+],
+[
+1,
+2
+],
+"Řízení + hovor jde lépe než psaní + čtení (obojí jazyk)."
+],
+[
+"Co říká slepota ke změně o paměti scény?",
+[
+"Pamatujeme si úplnou fotografii",
+"Vnitřní obraz je řídký",
+"Svět slouží jako vnější paměť",
+"Změny vidíme vždy"
+],
+[
+1,
+2
+],
+"Nepamatujeme si všechno, můžeme se znovu podívat."
+],
+[
+"Přestaneš vnímat tikání hodin. To je:",
+[
+"Senzitizace",
+"Habituace",
+"Dishabituace",
+"Priming"
+],
+[
+1
+],
+"Když hodiny přestanou tikat a všimneš si, je to dishabituace."
+]
+]
+},
+{
+"h": "Oko → chiasma → thalamus → V1 → ventrální (co) a dorzální (kde, jak). Poškození vyšších oblastí = agnozie.",
+"p": [
+[
+"Fovea (žlutá skvrna)",
+"Žlutá skvrna (fovea) – jen čípky, nejostřejší vidění."
+],
+[
+"Slepá skvrna",
+"Slepá skvrna – místo, kde z oka vychází zrakový nerv; nejsou v ní receptory. Nevidíme ji, protože mozek místo doplní."
+],
+[
+"Tyčinky",
+"Tyčinky (~100 milionů): velmi citlivé, šero, nerozliší barvy, hlavně na okraji sítnice."
+],
+[
+"Čípky",
+"Čípky (~6 milionů, 3 druhy): barva a ostrost, nahusto ve žluté skvrně."
+],
+[
+"Sakády",
+"Rychlé skokové pohyby očí (asi 3–4× za sekundu), které přivádějí důležitá místa do žluté skvrny. Mezi nimi oko fixuje. Kam se díváme, určuje úkol."
+],
+[
+"Chiasma",
+"V chiasmatu se kříží vlákna z vnitřních (nosních) polovin sítnic."
+],
+[
+"V1",
+"Leží v týlním laloku. Zachovává mapu sítnice (žlutá skvrna má zvětšené zastoupení). Neurony reagují na hrany určité orientace na určitém místě (Hubel a Wiesel); sloupce pro všechny orientace z jednoho místa tvoří hypersloupec."
+],
+[
+"V4",
+"V4: barva (a tvar)"
+],
+[
+"V5 / MT",
+"V5 / MT: pohyb"
+],
+[
+"Ventrální dráha",
+"Ventrální (z týlního do spánkového laloku): co to je – tvar, barva, objekt, tvář."
+],
+[
+"Dorzální dráha",
+"Dorzální (do temenního laloku): kde to je a jak na to sáhnout – poloha, pohyb, vedení ruky."
+],
+[
+"Aperceptivní agnozie",
+"Aperceptivní: nedokáže tvar ani správně vnímat – neobkreslí ho, nepřiřadí stejné tvary."
+],
+[
+"Asociativní agnozie",
+"Asociativní: vnímá správně a obkreslí, ale nepropojí to s významem – neví, co nakreslil."
+],
+[
+"Prozopagnozie",
+"Porucha rozpoznávání tváří při zachovaném rozpoznávání objektů: pozná, že je to tvář, ale ne čí – ani svou v zrcadle. Orientuje se podle vlasů, hlasu, chůze. Příčina: poškození dolní spánkové a týlní kůry; existuje i vrozená forma."
+],
+[
+"Achromatopsie",
+"Ztráta barevného vidění – svět v odstínech šedi. Mozková: poškození oblasti V4. Vrozená: nefungují čípky v sítnici (často s citlivostí na světlo a horší ostrostí)."
+],
+[
+"Akinetopsie",
+"Neschopnost vnímat pohyb po poškození V5 / MT: pohyb vypadá jako série fotografií. Pacientce L. M. nalévaný čaj „zamrzl“ a přetékal; nedokázala odhadnout rychlost aut."
+],
+[
+"Neglect",
+"Po poškození pravé temenní kůry pacient přehlíží levou polovinu prostoru: jí z pravé půlky talíře, nakreslí půl ciferníku. Oči i V1 fungují – porušená je prostorová pozornost."
+]
+],
+"m": [
+[
+"Co platí o tyčinkách?",
+[
+"Jsou velmi citlivé, fungují v šeru",
+"Rozliší barvy",
+"Jsou hlavně na okraji sítnice",
+"Je jich asi 100 milionů"
+],
+[
+0,
+2,
+3
+],
+"Barvy rozlišují čípky."
+],
+[
+"Proč dávají čípky ostřejší obraz?",
+[
+"Je jich víc než tyčinek",
+"Ve fovee jsou nahusto",
+"Každý má skoro vlastní spojení do mozku",
+"Jsou citlivější na světlo"
+],
+[
+1,
+2
+],
+"Na tyčinky se sbíhá mnoho receptorů do jedné buňky."
+],
+[
+"Seřazená cesta zrakové informace začíná: sítnice → zrakový nerv → chiasma → ...",
+[
+"V1 → thalamus",
+"thalamus (CGL) → V1",
+"hipokampus → V1",
+"mozeček → V1"
+],
+[
+1
+],
+"Corpus geniculatum laterale v thalamu, pak V1 v týlním laloku."
+],
+[
+"Levé zorné pole obou očí zpracovává:",
+[
+"Levá hemisféra",
+"Pravá hemisféra",
+"Obě stejně",
+"Mozeček"
+],
+[
+1
+],
+"Kvůli křížení v chiasmatu."
+],
+[
+"Pacientka D. F. nepozná orientaci štěrbiny, ale přesně do ní vloží dopis. Co je poškozené?",
+[
+"Ventrální dráha",
+"Dorzální dráha",
+"V5",
+"Oko"
+],
+[
+0
+],
+"Dorzální dráha (jak sáhnout) funguje. U optické ataxie je to naopak."
+],
+[
+"Pacient obkreslí obrázek, ale neví, co nakreslil. Jde o:",
+[
+"Aperceptivní agnozii",
+"Asociativní agnozii",
+"Slepotu",
+"Neglect"
+],
+[
+1
+],
+"Vnímání je OK, chybí propojení s významem."
+],
+[
+"Nalévaný čaj se zdá zamrzlý. Která oblast je poškozená?",
+[
+"V4",
+"V5 / MT",
+"V1",
+"Hipokampus"
+],
+[
+1
+],
+"Akinetopsie."
+],
+[
+"Proč neglect není slepota?",
+[
+"Oči i V1 fungují",
+"Porušená je prostorová pozornost",
+"Pacient nevidí vůbec nic",
+"Postižena je pravá temenní kůra"
+],
+[
+0,
+1,
+3
+],
+"Jí z pravé půlky talíře, ale oči fungují."
+],
+[
+"Proč říkáme, že vnímání je konstrukce?",
+[
+"Obraz na sítnici je dvojznačný",
+"Mozek doplňuje očekáváním",
+"Oko funguje jako kamera a mozek jen kopíruje",
+"Příklad: slepá skvrna, barevná stálost"
+],
+[
+0,
+1,
+3
+],
+"Vnímání není kopie světa."
+]
+]
+},
+{
+"h": "Vnímání = zdola nahoru (rysy) + shora dolů (očekávání). Rozpoznání přes geony, vnímání slouží k jednání.",
+"p": [
+[
+"Zákony Gestaltu",
+"Figura a pozadí, blízkost, podobnost, dobré pokračování, uzavření, společný osud"
+],
+[
+"Prägnanz",
+"vše směřuje k nejjednoduššímu tvaru (Prägnanz)"
+],
+[
+"Zdola nahoru",
+"Zdola nahoru: od rysů v obraze k objektu."
+],
+[
+"Shora dolů",
+"Shora dolů: znalosti, očekávání a kontext mění vjem (stejný znak čteme jako B mezi písmeny a 13 mezi čísly)."
+],
+[
+"Monokulární vodítka",
+"Monokulární: překrytí, relativní velikost, gradient textury, lineární perspektiva, pohybová paralaxa, stíny."
+],
+[
+"Binokulární vodítka",
+"Binokulární: rozdíl obrazů obou očí (disparita), sbíhání očí."
+],
+[
+"Marrův model",
+"Obraz → hrubý náčrt (hrany, skvrny) → 2,5D náčrt (hloubka a orientace ploch z pohledu pozorovatele) → 3D model objektu nezávislý na úhlu pohledu → rozpoznání."
+],
+[
+"Geony",
+"Biederman: objekty skládáme z asi 36 jednoduchých 3D tvarů – geonů (válec, kvádr, kužel…) – a jejich vztahů."
+],
+[
+"Afordance",
+"Možnost jednání, kterou prostředí nabízí danému tělu: židle nabízí sezení, ucho hrnku uchopení. Vnímání slouží k jednání – proto je pojem důležitý i pro roboty."
+],
+[
+"Amesova místnost",
+"Kombinuje velikost obrazu na sítnici s odhadnutou vzdáleností (stálost velikosti). Když neplatí jeho předpoklad – Amesova místnost je šikmá, ale vypadá pravoúhle – lidé v rozích se zdají obří a malí."
+]
+],
+"m": [
+[
+"Které jsou binokulární vodítka hloubky?",
+[
+"Disparita",
+"Sbíhání očí",
+"Překrytí",
+"Lineární perspektiva"
+],
+[
+0,
+1
+],
+"Překrytí a perspektiva fungují i jedním okem."
+],
+[
+"Stejný znak čteme jako B mezi písmeny a jako 13 mezi čísly. To ukazuje:",
+[
+"Zpracování shora dolů",
+"Zpracování zdola nahoru",
+"Habituaci",
+"Afordanci"
+],
+[
+0
+],
+"Kontext mění vjem."
+],
+[
+"Správné pořadí Marrova modelu je:",
+[
+"Obraz → 2,5D → hrubý náčrt → 3D",
+"Obraz → hrubý náčrt → 2,5D → 3D",
+"Obraz → 3D → 2,5D → rozpoznání",
+"Hrubý náčrt → obraz → 3D"
+],
+[
+1
+],
+"2,5D = hloubka z pohledu pozorovatele, 3D = nezávislé na pohledu."
+],
+[
+"Co říká teorie geonů?",
+[
+"Objekty skládáme z asi 36 jednoduchých 3D tvarů",
+"Záleží i na vztazích mezi geony",
+"Poznáme objekt i z neobvyklého úhlu",
+"Rozpoznáváme jen podle barvy"
+],
+[
+0,
+1,
+2
+],
+"Biederman, rozpoznávání pomocí komponent."
+],
+[
+"Co je afordance?",
+[
+"Možnost jednání, kterou prostředí nabízí tělu",
+"Iluze velikosti",
+"Pojem důležitý i pro roboty",
+"Typ paměti"
+],
+[
+0,
+2
+],
+"Židle nabízí sezení. Vnímání slouží k jednání."
+],
+[
+"Síť označí kočku se sloní texturou jako slona. Co z toho plyne?",
+[
+"Síť se dívá na texturu, ne na tvar",
+"Stejná přesnost neznamená stejné vidění",
+"Síť vidí jako člověk",
+"Lidé a sítě dělají různé chyby"
+],
+[
+0,
+1,
+3
+],
+"Síť může používat zkratky."
+],
+[
+"Čím se liší hluboké učení od klasického počítačového vidění?",
+[
+"Síť se příznaky naučí z dat",
+"U klasického přístupu příznaky navrhne člověk",
+"První vrstvy sítě připomínají detektory hran ve V1",
+"Hluboké učení nepotřebuje data"
+],
+[
+0,
+1,
+2
+],
+"Klasicky SIFT a hrany navržené ručně."
+]
+]
+},
+{
+"h": "Představa = reprezentace podnětu, který tu není. Spor: obraz v hlavě (Kosslyn) vs. popis (Pylyshyn).",
+"p": [
+[
+"Mentální představa",
+"Reprezentace podnětu, který není přítomen."
+],
+[
+"Depiktivní teorie",
+"Depiktivní (Kosslyn): představa je obraz v hlavě s prostorovými vlastnostmi."
+],
+[
+"Propoziční teorie",
+"Propoziční (Pylyshyn): zažíváme obrazy, ale uloženy jsou jako abstraktní popisy (výroky)."
+],
+[
+"Mentální rotace",
+"mentální rotace (čas roste s úhlem)"
+],
+[
+"Duální kódování",
+"Dva propojené systémy: verbální (slova – logogeny) a obrazový (imageny). Konkrétní slova (jablko) si pamatujeme lépe než abstraktní (pravda), protože mají oba kódy."
+],
+[
+"Iluze",
+"Iluze: chybná interpretace skutečného podnětu."
+],
+[
+"Halucinace",
+"Halucinace: vjem bez podnětu."
+]
+],
+"m": [
+[
+"Co podporuje depiktivní teorii?",
+[
+"Mentální rotace",
+"Prohlížení mapy v představě",
+"Představa aktivuje zrakovou kůru",
+"Kachna/zajíc nejde v představě přepnout"
+],
+[
+0,
+1,
+2
+],
+"Kachna/zajíc podporuje propoziční teorii."
+],
+[
+"Kdo zastává propoziční teorii?",
+[
+"Kosslyn",
+"Pylyshyn",
+"Paivio",
+"Marr"
+],
+[
+1
+],
+"Kosslyn = depiktivní."
+],
+[
+"Proč si podle Paivia pamatujeme lépe slovo jablko než pravda?",
+[
+"Konkrétní slovo má verbální i obrazový kód",
+"Je kratší",
+"Abstraktní slova nemají žádný kód",
+"Jablko je častější"
+],
+[
+0
+],
+"Duální kódování."
+],
+[
+"Vidíš ve tmě kabát na věšáku jako člověka. To je:",
+[
+"Halucinace",
+"Iluze",
+"Mentální rotace",
+"Priming"
+],
+[
+1
+],
+"Skutečný podnět, chybná interpretace."
+],
+[
+"K čemu používáme mentální představy?",
+[
+"Navigace",
+"Plánování",
+"Nácvik pohybu u sportovců",
+"Vybavování (kolik oken má dům)"
+],
+[
+0,
+1,
+2,
+3
+],
+"Všechno, plus denní snění."
+]
+]
+},
+{
+"h": "Senzorická → krátkodobá → dlouhodobá. Hipokampus ukládá, kůra drží. Učení = synapse, dopamin = chyba predikce.",
+"p": [
+[
+"Atkinson a Shiffrin",
+"Senzorická (méně než 1 s u zraku, pár sekund u sluchu) · krátkodobá / pracovní (sekundy až desítky sekund bez opakování) · dlouhodobá (prakticky neomezeně). Model Atkinsona a Shiffrina."
+],
+[
+"Senzorická paměť",
+"Krátce drží celý vjem, aby pozornost mohla vybrat, co zpracovat dál, a aby se vjemy propojily v čase a mezi sakádami. Kapacita je velká, ale rychle mizí (Sperling)."
+],
+[
+"Miller 1956",
+"Miller (1956): 7 ± 2"
+],
+[
+"Cowan 2001",
+"dnešní odhady (Cowan 2001): asi 4 shluky."
+],
+[
+"Fonologická smyčka",
+"Fonologická smyčka (zvuk a slova, vnitřní opakování)"
+],
+[
+"Vizuoprostorový náčrtník",
+"vizuoprostorový náčrtník (obrazy, prostor)"
+],
+[
+"Centrální výkonnost",
+"centrální výkonnost (řídí pozornost)"
+],
+[
+"Epizodický buffer",
+"epizodický buffer (spojí vše s dlouhodobou pamětí)."
+],
+[
+"Efekt primarity",
+"první položky (efekt primarity – stihly se uložit do dlouhodobé paměti)"
+],
+[
+"Efekt novosti",
+"poslední (efekt novosti – jsou ještě v krátkodobé paměti)."
+],
+[
+"Epizodická paměť",
+"Epizodická: osobní zážitky s místem a časem („co jsem dělal na Silvestra“)."
+],
+[
+"Sémantická paměť",
+"Sémantická: obecná fakta a pojmy („Praha je hlavní město“)."
+],
+[
+"Procedurální paměť",
+"procedurální (bazální ganglia, mozeček)"
+],
+[
+"Pacient H. M.",
+"Člověk nedokáže ukládat nové deklarativní vzpomínky; starší vzpomínky, krátkodobá paměť a učení dovedností zůstanou. Pacient H. M. se učil zrcadlové kreslení, ale nepamatoval si, že to kdy trénoval."
+],
+[
+"Anterográdní amnézie",
+"Anterográdní: nelze ukládat nové vzpomínky od úrazu dál."
+],
+[
+"Retrográdní amnézie",
+"Retrográdní: ztráta vzpomínek na dobu před úrazem, často hlavně těsně před ním."
+],
+[
+"Úrovně zpracování",
+"Čím hlouběji informaci zpracujeme (význam > zvuk > vzhled), tím lépe si ji zapamatujeme. Craik a Lockhart; pomáhá i propojení s tím, co už víme."
+],
+[
+"Specificita kódování",
+"Specificita kódování: s informací se uloží i kontext, který pak slouží jako nápověda. Potápěči si slova naučená pod vodou vybavili lépe pod vodou."
+],
+[
+"Hebbovo pravidlo",
+"Synapse se posílí, když presynaptický neuron opakovaně přispívá k aktivaci postsynaptického („co pálí spolu, spojí se“). Dlouhodobá potenciace (LTP) je buněčný mechanismus učení, poprvé popsaný v hipokampu."
+],
+[
+"Dopamin",
+"Chybu predikce odměny: neočekávaná odměna → výboj; očekávaná → nic; očekávaná, ale nepřišla → pokles. Stejný princip používá učení posilováním."
+]
+],
+"m": [
+[
+"Z jakých částí je pracovní paměť podle Baddeleyho a Hitche?",
+[
+"Fonologická smyčka",
+"Vizuoprostorový náčrtník",
+"Centrální výkonnost",
+"Senzorický registr"
+],
+[
+0,
+1,
+2
+],
+"Čtvrtá je epizodický buffer, ne senzorický registr."
+],
+[
+"Kolik shluků udržíme v krátkodobé paměti podle Cowana?",
+[
+"7 ± 2",
+"Asi 4",
+"Asi 12",
+"Neomezeně"
+],
+[
+1
+],
+"Miller říkal 7 ± 2, Cowan 2001 asi 4."
+],
+[
+"Proč si pamatujeme poslední položky seznamu?",
+[
+"Efekt primarity",
+"Efekt novosti, jsou ještě v krátkodobé paměti",
+"Jsou už v dlouhodobé paměti",
+"Habituace"
+],
+[
+1
+],
+"První položky = primarita, ty už jsou v dlouhodobé."
+],
+[
+"Které typy paměti jsou deklarativní?",
+[
+"Epizodická",
+"Sémantická",
+"Procedurální",
+"Priming"
+],
+[
+0,
+1
+],
+"Procedurální a priming jsou nedeklarativní."
+],
+[
+"Co zůstalo zachované u pacienta H. M.?",
+[
+"Starší vzpomínky",
+"Krátkodobá paměť",
+"Učení dovedností",
+"Ukládání nových epizod"
+],
+[
+0,
+1,
+2
+],
+"Nové deklarativní vzpomínky ukládat nemohl."
+],
+[
+"Slovo si zapamatuješ nejlépe, když přemýšlíš o:",
+[
+"Jeho vzhledu",
+"Jeho zvuku",
+"Jeho významu",
+"Počtu písmen"
+],
+[
+2
+],
+"Úrovně zpracování: význam > zvuk > vzhled."
+],
+[
+"Potápěči si slova naučená pod vodou vybaví lépe pod vodou. Jde o:",
+[
+"Specificitu kódování",
+"Konsolidaci",
+"Zábleskovou paměť",
+"Habituaci"
+],
+[
+0
+],
+"Kontext slouží jako nápověda."
+],
+[
+"Co platí o dopaminu při učení?",
+[
+"Neočekávaná odměna → výboj",
+"Očekávaná odměna → nic",
+"Očekávaná, ale nepřišla → pokles",
+"Signalizuje chybu predikce odměny"
+],
+[
+0,
+1,
+2,
+3
+],
+"Stejný princip jako učení posilováním."
+],
+[
+"Co platí o zábleskové paměti?",
+[
+"Lidé jsou si jí velmi jistí",
+"Je vždy přesná",
+"Obsah se v čase mění",
+"Je to vzpomínka na šokující událost"
+],
+[
+0,
+2,
+3
+],
+"Jistota neznamená přesnost."
+],
+[
+"Kde se natrvalo ukládají deklarativní vzpomínky?",
+[
+"V hipokampu",
+"V asociačních oblastech kůry",
+"V mozečku",
+"V thalamu"
+],
+[
+1
+],
+"Hipokampus je potřeba hlavně při ukládání a konsolidaci."
+]
+]
+},
+{
+"h": "Znalost lze uložit jako logiku, pravidla, sítě, schémata nebo vektory. Lidé neusuzují čistě logicky.",
+"p": [
+[
+"Data / informace / znalost",
+"Data: surové hodnoty (37,8). Informace: data s kontextem a významem (teplota pacienta 37,8 °C). Znalost: informace propojená se zkušeností, podle které lze jednat (zvýšená teplota → možná infekce, sledovat)."
+],
+[
+"Koncept",
+"Koncept: mentální reprezentace třídy věcí (pes)."
+],
+[
+"Schéma",
+"Schéma: struktura znalostí o situaci s „okénky“ (ordinace: lékař, stůl, čekárna)."
+],
+[
+"Scénář",
+"Scénář: schéma posloupnosti událostí (restaurace)."
+],
+[
+"Prototyp",
+"Prototyp: průměrný typický představitel."
+],
+[
+"Exempláře",
+"Exempláře: uložené konkrétní případy."
+],
+[
+"Efekt typičnosti",
+"Některé členy kategorie jsou „lepší“ než jiné: že vrabec je pták, ověříme rychleji než u tučňáka a vybavíme ho dřív (Rosch). Příslušnost ke kategorii je odstupňovaná."
+],
+[
+"Základní úroveň",
+"Nadřazená (zvíře) · základní (pes) · podřazená (bernardýn). Základní úroveň používáme nejčastěji, rozpoznáme ji nejrychleji a děti se ji učí první."
+],
+[
+"Dedukce",
+"Dedukce: z obecného nutně konkrétní (všichni lidé jsou smrtelní, Sokrates je člověk → je smrtelný)."
+],
+[
+"Indukce",
+"Indukce: z případů obecné pravidlo (všechny labutě, co znám, jsou bílé → všechny jsou bílé)."
+],
+[
+"Abdukce",
+"Abdukce: nejlepší vysvětlení (tráva je mokrá → asi pršelo)."
+],
+[
+"Modus ponens",
+"Ponens: platí-li „když p, pak q“ a platí p → platí q (lidé zvládají)."
+],
+[
+"Modus tollens",
+"Tollens: neplatí q → neplatí p (lidé často chybují)."
+],
+[
+"Wasonova úloha",
+"Spíš ne: Wasonovu úlohu s kartami (D, K, 3, 7) vyřeší asi 10 % lidí, stejnou logiku s pravidlem o pivu a věku většina. Rozhoduje obsah a zkušenost, ne jen forma."
+],
+[
+"Sémantická síť",
+"Uzly = pojmy, hrany = vztahy (je, má, umí). Vlastnosti jsou uloženy co nejvýš v hierarchii, proto „kanár je zvíře“ ověříme pomaleji než „kanár je pták“. Šíření aktivace k sousedním pojmům vysvětluje priming."
+],
+[
+"Ontologie",
+"Formální popis tříd, vlastností a vztahů (šroubovák je nástroj, slouží ke šroubování)."
+]
+],
+"m": [
+[
+"Tráva je mokrá, takže asi pršelo. To je:",
+[
+"Dedukce",
+"Indukce",
+"Abdukce",
+"Modus tollens"
+],
+[
+2
+],
+"Abdukce = nejlepší vysvětlení."
+],
+[
+"Které úsudky lidé často pokazí?",
+[
+"Modus ponens",
+"Modus tollens",
+"Potvrzení důsledku (z q usoudit p)",
+"Žádné"
+],
+[
+1,
+2
+],
+"Modus ponens lidé zvládají."
+],
+[
+"Co ukazuje Wasonova úloha?",
+[
+"Lidé neusuzují čistě podle formální logiky",
+"Rozhoduje obsah a zkušenost",
+"Abstraktní verzi vyřeší většina",
+"S pravidlem o pivu jde lépe"
+],
+[
+0,
+1,
+3
+],
+"Abstraktní verzi vyřeší jen asi 10 %."
+],
+[
+"Proč ověříme kanár je pták rychleji než kanár je zvíře?",
+[
+"Vlastnosti jsou v síti uloženy co nejvýš",
+"Zvíře je v hierarchii dál",
+"Kanár není zvíře",
+"Priming"
+],
+[
+0,
+1
+],
+"Sémantická síť: vlastnosti jsou uložené co nejvýš v hierarchii."
+],
+[
+"Které úrovně kategorií existují?",
+[
+"Nadřazená (zvíře)",
+"Základní (pes)",
+"Podřazená (bernardýn)",
+"Nekonečná"
+],
+[
+0,
+1,
+2
+],
+"Základní používáme nejčastěji."
+],
+[
+"Výhody pravidel KDYŽ–PAK jsou:",
+[
+"Srozumitelnost",
+"Modularita",
+"Dobře zachytí nejistotu",
+"Dají se kontrolovat"
+],
+[
+0,
+1,
+3
+],
+"Nevýhoda: křehká, špatně s výjimkami a nejistotou."
+],
+[
+"Co platí o konekcionistické reprezentaci?",
+[
+"Znalost je ve vahách sítě",
+"Pojem = vzorec aktivity mnoha jednotek",
+"Snadno se čte",
+"Učí se z dat a snese šum"
+],
+[
+0,
+1,
+3
+],
+"Čte se špatně. Čitelná je symbolická."
+],
+[
+"Podle jakých kritérií hodnotíme reprezentace znalostí?",
+[
+"Reprezentační mohutnost",
+"Výpočetní mohutnost",
+"Psychologická a neurologická přijatelnost",
+"Barva"
+],
+[
+0,
+1,
+2
+],
+"Plus praktická použitelnost."
+]
+]
+},
+{
+"h": "Reprodukce vs. produkce. Vhled = aha, funkční fixace brzdí. Algoritmus zaručí, heuristika zrychlí.",
+"p": [
+[
+"Reproduktivní myšlení",
+"Reproduktivní: použijeme známý postup (domů jedu stejně jako minule)."
+],
+[
+"Produktivní myšlení",
+"Produktivní: vytváříme nové řešení (vyřešíme novou hádanku)."
+],
+[
+"Vhled",
+"Vhled: náhlé nalezení řešení po restrukturaci problému („aha!“)."
+],
+[
+"Funkční fixace",
+"Funkční fixace: vidíme předmět jen v jeho obvyklé funkci – nenapadne nás použít krabičku od připínáčků jako držák svíčky."
+],
+[
+"Pozitivní transfer",
+"Pozitivní: dřívější zkušenost řešení usnadní (kdo umí na kole, naučí se na motorce)."
+],
+[
+"Negativní transfer",
+"Negativní: ztíží (naučený postup na novou úlohu nesedí; přechod na klávesnici s jiným rozložením)."
+],
+[
+"Úloha devíti teček",
+"Lidé si sami přidají nevyslovené omezení – nevyjet z pomyslného čtverce."
+],
+[
+"Algoritmus",
+"Algoritmus zaručí řešení (projde všechny možnosti), ale může být pomalý."
+],
+[
+"Heuristika",
+"Heuristika je „pravidlo palce“: rychlá, ale nemusí vždy uspět."
+]
+],
+"m": [
+[
+"Nenapadne tě použít krabičku od připínáčků jako držák svíčky. To je:",
+[
+"Vhled",
+"Funkční fixace",
+"Pozitivní transfer",
+"Heuristika"
+],
+[
+1
+],
+"Krabička od připínáčků jako držák svíčky."
+],
+[
+"Proč je těžká úloha devíti teček?",
+[
+"Lidé si přidají nevyslovené omezení",
+"Řešení přijde se změnou reprezentace",
+"Je matematicky nemožná",
+"Potřebuje algoritmus"
+],
+[
+0,
+1
+],
+"Je potřeba vyjet z pomyslného čtverce."
+],
+[
+"Co platí o heuristice?",
+[
+"Je rychlá",
+"Vždy zaručí řešení",
+"Nemusí uspět",
+"Je to pravidlo palce"
+],
+[
+0,
+2,
+3
+],
+"Řešení zaručuje algoritmus."
+],
+[
+"Kdo umí na kole, naučí se rychleji na motorce. To je:",
+[
+"Negativní transfer",
+"Pozitivní transfer",
+"Funkční fixace",
+"Reproduktivní myšlení"
+],
+[
+1
+],
+"Dřívější zkušenost pomáhá."
+]
+]
+},
+{
+"h": "Jazyk má 5 úrovní. Broca = tvorba, Wernicke = porozumění, obloukový svazek = opakování. Jazyk není myšlení.",
+"p": [
+[
+"5 úrovní jazyka",
+"Fonologie (zvuky) → morfologie (stavba slov) → syntax (věty) → sémantika (význam) → pragmatika (co mluvčí míní v dané situaci)."
+],
+[
+"Syntax",
+"Syntax: pravidla skládání slov do vět."
+],
+[
+"Sémantika",
+"Sémantika: význam slov a vět."
+],
+[
+"Pragmatika",
+"Význam v konkrétní situaci, tj. co mluvčí myslí, ne co doslova říká: „Je tu zima“ = zavři okno. „Podej mi tohle tam“ dává smysl jen s gestem a scénou."
+],
+[
+"Chudoba podnětu",
+"Chudoba podnětu: dítě slyší jen správné věty a málo oprav, a přesto se naučí gramatiku"
+],
+[
+"Saffranová 1996",
+"Ze statistiky: slabiky uvnitř slova jdou po sobě častěji než slabiky přes hranici slov. Osmiměsíční děti to zachytí po dvou minutách poslechu (Saffranová 1996)."
+],
+[
+"Gavagai",
+"Slovo může znamenat cokoli (Quinův „gavagai“)."
+],
+[
+"Brocova oblast",
+"Brocova oblast (čelní lalok) – tvorba řeči, gramatika"
+],
+[
+"Wernickeova oblast",
+"Wernickeova (spánkový lalok) – porozumění"
+],
+[
+"Obloukový svazek",
+"U většiny lidí v levé hemisféře: Brocova oblast (čelní lalok) – tvorba řeči, gramatika; Wernickeova (spánkový lalok) – porozumění. Spojuje je obloukový svazek."
+],
+[
+"Brocova afázie",
+"Brocova (expresivní) afázie: poškození Brocovy oblasti v dolní části levého čelního laloku, která řídí tvorbu řeči a gramatiku. Porozumění je relativně dobré."
+],
+[
+"Wernickeova afázie",
+"Wernickeova (receptivní) afázie: poškození Wernickeovy oblasti v zadní části levého horního spánkového závitu, která převádí zvuk slov na význam. Postižený si své chyby často neuvědomuje."
+],
+[
+"Kondukční afázie",
+"Porozumění (Wernicke) i plynulá řeč (Broca) zůstanou, ale člověk nedokáže zopakovat slyšené slovo nebo větu – chybí spojení mezi nimi. Takovou poruchu (kondukční afázii) model předpověděl."
+],
+[
+"Globální afázie",
+"Po rozsáhlém poškození levé hemisféry je těžce narušena tvorba i porozumění řeči. Přesto mohou být zachovány nejazykové schopnosti – počítání, logika, chápání druhých."
+],
+[
+"Model dvou drah",
+"Ventrální dráha ve spánkovém laloku: zvuk → význam (porozumění), spíš oboustranně. Dorzální dráha do čelního laloku: zvuk → artikulace (opakování, učení výslovnosti), převážně vlevo. Broca a Wernicke jsou uzly širší sítě."
+],
+[
+"Ukotvení symbolů",
+"Symboly vysvětlené jen dalšími symboly nemají význam (Searlův čínský pokoj, Harnad 1990). Význam vyžaduje vazbu na vnímání a jednání."
+],
+[
+"Anafora",
+"Odkaz na dříve zmíněné (on, ji, ten). „Policisté zatkli demonstranty, protože se báli násilí / protože násilí vyvolávali.“ Kdo se bál a kdo vyvolával, rozhodne jen znalost světa."
+],
+[
+"Whorfova hypotéza",
+"Jen trochu: jazyk s jinými názvy barev mění rychlost a hranice rozlišování (Berinmo), ale vnímání neurčuje. Silná verze Whorfovy hypotézy neplatí."
+]
+],
+"m": [
+[
+"Správné pořadí úrovní jazyka je:",
+[
+"Fonologie → syntax → morfologie → sémantika → pragmatika",
+"Fonologie → morfologie → syntax → sémantika → pragmatika",
+"Sémantika → syntax → fonologie → pragmatika → morfologie",
+"Pragmatika → sémantika → syntax"
+],
+[
+1
+],
+"Od zvuků přes stavbu slov a vět k významu a situaci."
+],
+[
+"Které argumenty použil Chomsky pro vrozenost jazyka?",
+[
+"Chudoba podnětu",
+"Rychlost a jednotnost osvojení",
+"Děti samy vytvoří jazyk (kreolština)",
+"Děti dostávají hodně oprav"
+],
+[
+0,
+1,
+2
+],
+"Oprav je naopak málo."
+],
+[
+"Pacient: Já… unavený… dnes… práce. Rozumí. Jde o:",
+[
+"Wernickeovu afázii",
+"Brocovu afázii",
+"Kondukční afázii",
+"Neglect"
+],
+[
+1
+],
+"Expresivní afázie, levý čelní lalok."
+],
+[
+"Pacient mluví plynule, ale nesmyslně a nerozumí. Co platí?",
+[
+"Je to Wernickeova afázie",
+"Poškozený je levý spánkový lalok",
+"Chyby si často neuvědomuje",
+"Je poškozená Brocova oblast"
+],
+[
+0,
+1,
+2
+],
+"Receptivní afázie."
+],
+[
+"Přerušení obloukového svazku způsobí:",
+[
+"Neschopnost zopakovat slyšené",
+"Ztrátu porozumění",
+"Kondukční afázii",
+"Ztrátu plynulé řeči"
+],
+[
+0,
+2
+],
+"Porozumění i plynulost zůstanou."
+],
+[
+"Co dělá pravá hemisféra v jazyce?",
+[
+"Intonaci (prozódii)",
+"Emoce v řeči",
+"Gramatiku",
+"Pochopení ironie"
+],
+[
+0,
+1,
+3
+],
+"Gramatika je hlavně vlevo."
+],
+[
+"Je jazyk totéž co myšlení?",
+[
+"Ano",
+"Ne, lidé s globální afázií počítají a hrají šachy",
+"Ne, plynulá gramatika neznamená usuzování",
+"Ano, bez jazyka nelze myslet"
+],
+[
+1,
+2
+],
+"Jazyková síť je při logice téměř neaktivní."
+],
+[
+"Co pomáhá dítěti zjistit, k čemu se slovo vztahuje?",
+[
+"Sdílená pozornost",
+"Omezení: slovo = celý objekt",
+"Nové slovo = nový objekt",
+"Gramatické tabulky"
+],
+[
+0,
+1,
+2
+],
+"Problém gavagai řeší omezení a sdílená pozornost."
+],
+[
+"Proč je klasický model Broca–Wernicke překonaný?",
+[
+"Celé funkce nelze přiřadit jedné oblasti",
+"Zobrazování našlo další oblasti",
+"Poškození jen Brocovy oblasti dává mírnější afázii",
+"Jazyk je v mozečku"
+],
+[
+0,
+1,
+2
+],
+"Broca a Wernicke jsou uzly širší sítě."
+],
+[
+"Rozumí jazykový model jazyku?",
+[
+"Ovládá formu (gramatiku, styl)",
+"Porozumění vyžaduje ukotvení ve vnímání a jednání",
+"Plynulý text dokazuje porozumění",
+"Chybí mu funkční kompetence"
+],
+[
+0,
+1,
+3
+],
+"Plynulost sama nic nedokazuje."
+]
+]
+},
+{
+"h": "Kognitivní robot vnímá, učí se a přizpůsobuje. Enaktivní přístup: znalost vzniká z interakce těla s prostředím.",
+"p": [
+[
+"Kognitivní systém",
+"Systém, který vnímá, učí se, předvídá důsledky, jedná a přizpůsobuje se."
+],
+[
+"Kognitivistický přístup",
+"Kognitivistický: znalost vložíme jako symboly a pravidla."
+],
+[
+"Konekcionistický přístup",
+"Konekcionistický: pevná struktura sítě, znalosti se učí z dat."
+],
+[
+"Enaktivní přístup",
+"Enaktivní: struktury i znalosti vznikají vlastní interakcí těla s prostředím."
+],
+[
+"Emergence",
+"Interakcí mnoha prvků vznikne kvalitativně nový vzor, který nelze pochopit jako součet částí: tvar hejna ptáků, mraveniště, vědomí z neuronů (Camazine 2006)."
+],
+[
+"Vtělení",
+"Co a jak se systém naučí, závisí na jeho těle a senzorech: ruka určuje, co lze uchopit; robot bez těla nemá ke slovu „těžký“ vlastní zkušenost."
+],
+[
+"Kognitivní architektura",
+"Pevná „infrastruktura mysli“: paměti, reprezentace, rozhodovací cyklus a učení, které zůstávají stejné pro různé úlohy. Mění se jen naučené znalosti."
+],
+[
+"5 prvků enaktivních systémů",
+"Autonomie · vtělení (embodiment) · emergence · zkušenost · vytváření významu (sense-making)."
+]
+],
+"m": [
+[
+"Kterých pět prvků mají enaktivní systémy?",
+[
+"Autonomie a vtělení",
+"Emergence",
+"Zkušenost a vytváření významu",
+"Předprogramovaná pravidla"
+],
+[
+0,
+1,
+2
+],
+"Pravidla vkládá kognitivistický přístup."
+],
+[
+"Tvar hejna ptáků je příklad:",
+[
+"Emergence",
+"Vtělení",
+"Ontologie",
+"Habituace"
+],
+[
+0
+],
+"Nový vzor z interakce mnoha prvků."
+],
+[
+"Proč potřebujeme kognitivní roboty?",
+[
+"Prostředí je nejisté a proměnlivé",
+"Nelze všechno naprogramovat předem",
+"Mají neúplnou znalost",
+"Jsou levnější"
+],
+[
+0,
+1,
+2
+],
+"Cena není důvod."
+],
+[
+"Co platí o kognitivní architektuře?",
+[
+"Je pevná pro různé úlohy",
+"Mění se jen naučené znalosti",
+"Obsahuje paměti a rozhodovací cyklus",
+"Se mění s každou úlohou"
+],
+[
+0,
+1,
+2
+],
+"Infrastruktura zůstává, znalosti se mění."
+],
+[
+"Robot bez těla nemá vlastní zkušenost se slovem těžký. To ilustruje:",
+[
+"Vtělenou kognici",
+"Ukotvení symbolů",
+"Funkční fixaci",
+"Efekt typičnosti"
+],
+[
+0,
+1
+],
+"Význam vyžaduje tělo, vnímání a jednání."
+]
+]
+},
+{
+"h": "Mozek roste přes synapse a myelin. Stárnutím slábne rychlost a pracovní paměť, slovní zásoba zůstává.",
+"p": [
+[
+"Mozek novorozence",
+"Při narození má asi čtvrtinu hmotnosti dospělého mozku. Rostou synapse a dendrity a hlavně myelin"
+],
+[
+"Myelinizace",
+"myelinizace postupuje od smyslových k asociačním oblastem a končí až v dospělosti (prefrontální kůra)."
+],
+[
+"Stárnutím slábne",
+"Slábne rychlost zpracování, pracovní a epizodická paměť a dělená pozornost."
+],
+[
+"Stárnutím zůstává",
+"Zůstává nebo roste slovní zásoba a obecné znalosti (sémantická paměť)."
+],
+[
+"Alzheimer",
+"Hromadí se beta-amyloid (plaky) a tau (klubka), zanikají synapse a neurony. Začíná ve spánkovém laloku u hipokampu → první příznak bývá porucha ukládání nových vzpomínek."
+],
+[
+"Parkinson",
+"Zanikají neurony v substantia nigra, které dodávají dopamin do bazálních ganglií → třes, ztuhlost, potíže se zahájením pohybu."
+],
+[
+"Autismus",
+"Ne, je to neurovývojová odlišnost: mozek se od začátku vyvíjí jinak (často víc krátkých a méně dlouhých spojů). Vakcíny autismus nezpůsobují."
+],
+[
+"ALS",
+"Zanikají motorické neurony v kůře i míše → postupné ochrnutí, myšlení zůstává. Rozhraní mozek–počítač umožní ovládat kurzor či robotickou ruku nebo dekódovat řeč."
+]
+],
+"m": [
+[
+"Proč mozek po narození roste?",
+[
+"Rostou synapse a dendrity",
+"Přibývá myelin",
+"Vzniká hodně nových neuronů",
+"Myelinizace končí až v dospělosti"
+],
+[
+0,
+1,
+3
+],
+"Nové neurony téměř nepřibývají."
+],
+[
+"Co se stárnutím zůstává nebo roste?",
+[
+"Rychlost zpracování",
+"Slovní zásoba",
+"Obecné znalosti",
+"Dělená pozornost"
+],
+[
+1,
+2
+],
+"Rychlost a dělená pozornost slábnou."
+],
+[
+"Co je typické pro Alzheimerovu nemoc?",
+[
+"Beta-amyloidové plaky",
+"Tau klubka",
+"Začíná u hipokampu",
+"Zánik substantia nigra"
+],
+[
+0,
+1,
+2
+],
+"Substantia nigra = Parkinson."
+],
+[
+"Parkinsonova nemoc vzniká zánikem neuronů, které dodávají:",
+[
+"Serotonin",
+"Dopamin do bazálních ganglií",
+"Acetylcholin do hipokampu",
+"Myelin"
+],
+[
+1
+],
+"Třes, ztuhlost, potíže se zahájením pohybu."
+],
+[
+"Co platí o autismu?",
+[
+"Je to neurodegenerativní onemocnění",
+"Je to neurovývojová odlišnost",
+"Často víc krátkých a méně dlouhých spojů",
+"Způsobují ho vakcíny"
+],
+[
+1,
+2
+],
+"Vakcíny autismus nezpůsobují."
+],
+[
+"U ALS:",
+[
+"Zanikají motorické neurony",
+"Myšlení zůstává",
+"Pomůže rozhraní mozek–počítač",
+"Nejdřív mizí paměť"
+],
+[
+0,
+1,
+2
+],
+"Postupné ochrnutí při zachovaném myšlení."
+]
+]
+}
+];
+
+</script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nice=t=>t.charAt(0)+t.slice(1).toLowerCase();
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pl=n=>n+(n===1?' bod':n>1&&n<5?' body':' bodů');
+/* hide the term inside its own definition in the matching and blitz games; the cheat sheet stays verbatim */
+const mask=(term,d)=>{const t=term.toLowerCase();d=d.replace(/^([^:]{1,40}):\s+/,(m0,l)=>{l=l.toLowerCase();return t.slice(0,4)===l.slice(0,4)||l.includes(t.slice(0,5))?'':m0});
+ for(const w of term.split(/[\s/()]+/).filter(w=>w.length>3))d=d.replace(new RegExp(w.slice(0,5).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\p{L}*','giu'),'___');
+ d=d.replace(/^(?:___[\s()]*)+(?:[:–-]\s*)?/,'');
+ return d.charAt(0).toUpperCase()+d.slice(1)};
+const NT=G.length, OPEN=TOPICS.length-1, L='abcd';
+const MODES=[["sheet","Tahák","Pojmy s přesným zněním ze slidů, zakryj a zkoušej se","var(--te)"],
+ ["cards","Kartičky","Otočné kartičky s otázkami ze slidů","var(--bl)"],
+ ["quiz","Kvíz a/b/c/d","Jako na testu: jedna nebo víc správných","var(--or)"],
+ ["match","Spojovačka","Spoj pojem s vysvětlením, na čas","var(--te)"],
+ ["blitz","Bleskovka","45 sekund, pravda nebo nepravda","var(--vi)"]];
+const STAR=["cards","quiz","match","blitz"];
+
+/* persistent progress */
+const KEY='ksy-hra-v1';
+let P={xp:0,days:[],best:{},stars:{},cards:{}};
+try{Object.assign(P,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+function streak(){let n=0;const d=new Date();for(;;){const k=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();if(P.days.includes(k)){n++;d.setDate(d.getDate()-1)}else break}return n}
+function addXP(n){P.xp+=n;if(!P.days.includes(today()))P.days.push(today());save();hud()}
+function hud(){const lv=Math.floor(P.xp/150)+1;$('lv').textContent=lv;$('xp').textContent=P.xp;$('st').textContent=streak();$('lvb').style.width=(P.xp%150)/1.5+'%'}
+{const t=new Date(),a=new Date(t.getFullYear(),t.getMonth(),t.getDate()),d=Math.round((new Date(2027,0,6)-a)/864e5);$('dn').textContent=d>0?d+(d===1?' den':d<5?' dny':' dní'):'dnes je test'}
+const starsOf=t=>STAR.filter(m=>P.stars[t+m]).length;
+function giveStar(t,m){if(P.stars[t+m])return false;P.stars[t+m]=1;save();confetti();toast('Nová hvězda!');return true}
+function setBest(k,v,higher=true){const o=P.best[k];if(o==null||(higher?v>o:v<o)){P.best[k]=v;save();return true}return false}
+function toast(s){const e=document.createElement('div');e.className='toast';e.textContent=s;document.body.append(e);setTimeout(()=>e.remove(),2300)}
+function confetti(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const c=['#e0520f','#0b7f79','#2453c7','#c98a00','#8a3fb8'];for(let i=0;i<40;i++){const e=document.createElement('i');e.className='cf';e.style.left=Math.random()*100+'vw';e.style.background=c[i%5];e.style.animationDelay=Math.random()*.4+'s';document.body.append(e);setTimeout(()=>e.remove(),2200)}}
+
+/* views */
+let cur=null, timerId=null;
+function view(v){clearInterval(timerId);['home','topic','game'].forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));scrollTo(0,0)}
+function home(){view('home');hud();
+ $('tg').innerHTML=G.map((g,t)=>{const s=starsOf(t);return `<button class="tc" data-t="${t}"><span class="n">Téma ${t+1}</span>${esc(nice(TOPICS[t]))}<span class="stars">${'<b>★</b>'.repeat(s)}${'★'.repeat(4-s)}</span></button>`}).join('')}
+function topic(t){cur=t;view('topic');$('tT').textContent=(t+1)+'. '+nice(TOPICS[t]);$('tH').textContent=G[t].h;
+ const info={sheet:G[t].p.length+' pojmů',cards:(P.stars[t+'cards']?'★ ':'')+QA.filter(q=>q[1]===t).length+' kartiček',quiz:(P.stars[t+'quiz']?'★ ':'')+'Nejlepší: '+(P.best[t+'quiz']??'–')+' %',match:(P.stars[t+'match']?'★ ':'')+'Nejlepší čas: '+(P.best[t+'match']!=null?P.best[t+'match']+' s':'–'),blitz:(P.stars[t+'blitz']?'★ ':'')+'Rekord: '+(P.best[t+'blitz']??'–')};
+ $('modes').innerHTML=MODES.map(m=>`<button class="md" style="background:${m[3]}" data-m="${m[0]}"><h3>${m[1]}</h3><span>${m[2]}</span><em>${info[m[0]]}</em></button>`).join('')}
+function game(title,score){view('game');$('gT').textContent=title;$('gS').textContent=score||'';$('gP').style.width='0'}
+const body=h=>$('gBody').innerHTML=h;
+const prog=f=>$('gP').style.width=f*100+'%';
+
+function result(stars,title,sub,extra,again){
+ body(`<div class="panel res"><div class="bigs">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div><h3>${esc(title)}</h3><p>${sub}</p><div class="row" style="max-width:480px;margin:16px auto 0"><button class="pri" id="rA">Hrát znovu</button><button id="rB">Další hra</button></div>${extra||''}</div>`);
+ $('rA').onclick=again;$('rB').onclick=()=>cur==null?home():topic(cur);prog(1)}
+
+/* 1. cheat sheet */
+function sheet(t){game('Tahák: '+nice(TOPICS[t]));let cov=false;
+ const draw=()=>{body(`<div class="panel"><p style="margin-top:0;font-weight:700">${esc(G[t].h)}</p><div class="row" style="margin-bottom:14px"><button id="cv">${cov?'Odkrýt všechno':'Zakrýt vysvětlení a zkoušet se'}</button><button class="pri" id="toQ">Jdu na kvíz</button></div>
+ <div class="sheet">${G[t].p.map((p,i)=>`<button class="it" data-i="${i}"><b>${esc(p[0])}</b><span class="d${cov?' cov':''}">${esc(p[1])}</span></button>`).join('')}</div><p class="hint">${cov?'Řekni si vysvětlení nahlas a klikni na řádek, ať vidíš, jestli sedí.':'Tip: zakryj vysvětlení a zkus si je říct sama.'}</p></div>`);
+ $('cv').onclick=()=>{cov=!cov;draw()};$('toQ').onclick=()=>quiz(t);
+ document.querySelectorAll('.it').forEach(b=>b.onclick=()=>b.querySelector('.d').classList.toggle('cov'));prog(1)};
+ draw();if(!P.days.includes(today()))addXP(0)}
+
+/* 2. flashcards: unknown cards go back to the end of the deck */
+function cards(t){const all=QA.filter(q=>q[1]===t);let deck=shuf(all),known=0,first=new Set();game('Kartičky: '+nice(TOPICS[t]));
+ const draw=()=>{if(!deck.length){const s=first.size===0?3:first.size<=2?2:1;all.forEach(q=>P.cards[q[0]]=1);save();if(first.size<=2)giveStar(t,'cards');
+   return result(s,'Balíček hotový',first.size?`Napoprvé ti nešlo ${first.size} z ${all.length}. Zopakovala sis je, dokud neseděly.`:'Všechno napoprvé. Silný výkon.','',()=>cards(t))}
+  const q=deck[0];$('gS').textContent=`zbývá ${deck.length}`;prog(known/all.length);
+  body(`<div class="flip" id="fl" tabindex="0"><div class="fi"><div class="fs f"><small>${q[2]==='m'?'Hlavní otázka':'Doplňující'} · ${esc(q[3])}</small><div class="q">${esc(q[4])}</div><small>Klikni pro otočení (nebo mezerník)</small></div><div class="fs b">${esc(q[5])}</div></div></div>
+  <p class="hint">Nejdřív si odpověz v hlavě, pak otoč.</p><div class="row" style="max-width:640px;margin:0 auto"><button id="cN" class="nob">Ještě ne (1)</button><button id="cY" class="yes">Umím (2)</button></div>`);
+  const fl=$('fl');fl.onclick=()=>fl.classList.toggle('on');
+  $('cN').onclick=()=>{first.add(q[0]);deck.push(deck.shift());draw()};
+  $('cY').onclick=()=>{deck.shift();known++;addXP(first.has(q[0])?1:3);draw()}};
+ key=e=>{if(e.key===' '){e.preventDefault();$('fl')?.classList.toggle('on')}else if(e.key==='1')$('cN')?.click();else if(e.key==='2')$('cY')?.click()};
+ draw()}
+
+/* 3. quiz a/b/c/d */
+function quiz(t,list,title){const qs=list||shuf(G[t].m.map(m=>({m,t})));let i=0,ok=0,combo=0,wrong=[];game(title||'Kvíz: '+nice(TOPICS[t]));
+ const draw=()=>{if(i>=qs.length)return end();const {m}=qs[i],ord=shuf([0,1,2,3]);let sel=new Set(),done=false;
+  $('gS').textContent=`${ok} / ${i}`+(combo>1?` · combo ${combo}×`:'');prog(i/qs.length);
+  body(`<div class="panel"><div class="qn">Otázka ${i+1} z ${qs.length}${list?' · '+esc(nice(TOPICS[qs[i].t])):''} · vyber všechny správné (může jich být víc)</div><p class="qq">${esc(m[0])}</p>
+  <div class="opts">${ord.map((o,k)=>`<button class="op" data-o="${o}"><span class="l">${L[k]}</span><span>${esc(m[1][o])}</span></button>`).join('')}</div>
+  <div class="row" style="margin-top:16px"><button class="pri" id="qC" disabled>Zkontrolovat</button></div><div id="qF"></div></div>`);
+  document.querySelectorAll('.op').forEach(b=>b.onclick=()=>{if(done)return;const o=+b.dataset.o;sel.has(o)?sel.delete(o):sel.add(o);b.classList.toggle('sel');$('qC').disabled=!sel.size});
+  $('qC').onclick=()=>{if(done){i++;return draw()}done=true;const c=new Set(m[2]);const good=sel.size===c.size&&[...sel].every(x=>c.has(x));
+   document.querySelectorAll('.op').forEach(b=>{const o=+b.dataset.o;b.classList.remove('sel');if(c.has(o))b.classList.add(sel.has(o)?'ok':'miss');else if(sel.has(o))b.classList.add('no')});
+   if(good){ok++;combo++;addXP(10+Math.min(combo-1,4)*2)}else{combo=0;wrong.push(m)}
+   $('qF').innerHTML=`<div class="fb ${good?'good':'bad'}">${good?(combo>2?`<span class="combo">${combo}× v řadě!</span> `:'')+'Správně. ':'Ne úplně. Správně: '+m[2].map(x=>L[ord.indexOf(x)]).sort().join(', ')+'. '}${esc(m[3])}</div>`;
+   $('qC').textContent=i+1<qs.length?'Další otázka':'Výsledek';$('gS').textContent=`${ok} / ${i+1}`}};
+ const end=()=>{const pct=Math.round(ok/qs.length*100),s=pct>=90?3:pct>=70?2:pct>=40?1:0;
+  if(!list){setBest(t+'quiz',pct);if(pct>=80)giveStar(t,'quiz')}else setBest('bigtest',pct);
+  result(s,pct+' %',`${ok} z ${qs.length} správně.`+(list?'':(pct>=80?' Hvězda je tvoje.':' Na hvězdu potřebuješ 80 %.')),
+   wrong.length?`<div class="wrongs"><p style="font-weight:700;color:var(--ink)">Tyhle si projdi:</p>${wrong.map(m=>`<details><summary>${esc(m[0])}</summary><p>Správně: ${m[2].map(x=>esc(m[1][x])).join(' · ')}. ${esc(m[3])}</p></details>`).join('')}</div>`:'',
+   ()=>list?bigTest():quiz(t))};
+ key=e=>{if(e.key==='Enter'&&!$('qC')?.disabled)$('qC').click();const k='1234'.indexOf(e.key);if(k>=0)document.querySelectorAll('.op')[k]?.click()};
+ draw()}
+
+/* 4. matching game */
+function match(t){const pairs=shuf(G[t].p),rounds=[];for(let i=0;i<pairs.length;i+=5)rounds.push(pairs.slice(i,i+5));
+ if(rounds.length>1&&rounds.at(-1).length<3)rounds[rounds.length-2].push(...rounds.pop());
+ let r=0,err=0,t0=Date.now(),done=0;game('Spojovačka: '+nice(TOPICS[t]));
+ timerId=setInterval(()=>$('gS').textContent=`${Math.round((Date.now()-t0)/1000)} s · chyby ${err}`,500);
+ const draw=()=>{if(r>=rounds.length)return end();const R=rounds[r];let selT=null,selD=null,left=R.length;
+  body(`<div class="panel"><p class="hint" style="margin-top:0">Kolo ${r+1} z ${rounds.length}. Klikni na pojem a pak na jeho vysvětlení.</p><div class="mg"><div class="col">${shuf(R).map(p=>`<button class="mb t" data-k="${esc(p[0])}">${esc(p[0])}</button>`).join('')}</div><div class="col">${shuf(R).map(p=>`<button class="mb" data-k="${esc(p[0])}">${esc(mask(p[0],p[1]))}</button>`).join('')}</div></div></div>`);
+  const tryM=()=>{if(!selT||!selD)return;if(selT.dataset.k===selD.dataset.k){selT.classList.add('done');selD.classList.add('done');done++;addXP(3);prog(done/pairs.length);left--;if(!left){r++;setTimeout(draw,250)}}
+   else{err++;[selT,selD].forEach(b=>{b.classList.remove('err');void b.offsetWidth;b.classList.add('err')})}selT.classList.remove('sel');selD.classList.remove('sel');selT=selD=null};
+  document.querySelectorAll('.mb').forEach(b=>b.onclick=()=>{if(b.classList.contains('t')){selT?.classList.remove('sel');selT=b}else{selD?.classList.remove('sel');selD=b}b.classList.add('sel');tryM()})};
+ const end=()=>{clearInterval(timerId);const sec=Math.round((Date.now()-t0)/1000),s=err===0?3:err<=3?2:1,rec=setBest(t+'match',sec,false);if(err<=3)giveStar(t,'match');
+  result(s,sec+' sekund',`Chyby: ${err}.${rec?' Nový rekord!':''} ${err<=3?'':'Na hvězdu potřebuješ nejvýš 3 chyby.'}`,'',()=>match(t))};
+ draw()}
+
+/* 5. blitz true/false; t === -1 means all topics */
+function blitz(t){const pool=t<0?G.flatMap((g,i)=>g.p.map(p=>[...p,i])):G[t].p.map(p=>[...p,t]);
+ let pts=0,combo=0,left=45,n=0,item,truth;game('Bleskovka: '+(t<0?'všechna témata':nice(TOPICS[t])));
+ body(`<div class="panel bz" id="bp"><div class="timer" id="bt">45</div><div class="bterm" id="bT"></div><div class="bdef" id="bD"></div><div class="row" style="max-width:520px;margin:0 auto"><button class="nob" id="bN">Nepravda (←)</button><button class="yes" id="bY">Pravda (→)</button></div><p class="hint">Sedí vysvětlení k pojmu? Rychle!</p></div>`);
+ const nextI=()=>{item=pool[Math.random()*pool.length|0];truth=Math.random()<.5;let d=item[1];
+  if(!truth){const same=pool.filter(p=>p[2]===item[2]&&p[0]!==item[0]),src=same.length?same:pool.filter(p=>p[0]!==item[0]);d=src[Math.random()*src.length|0][1]}
+  $('bT').textContent=item[0];$('bD').textContent=mask(item[0],d)};
+ const ans=a=>{if(left<=0)return;n++;const ok=a===truth,bp=$('bp');bp.classList.remove('flash-ok','flash-no');void bp.offsetWidth;bp.classList.add(ok?'flash-ok':'flash-no');
+  if(ok){combo++;pts+=combo>=5?2:1;addXP(2)}else{combo=0;left=Math.max(0,left-2)}$('gS').textContent=pl(pts)+(combo>=5?' · 2× bonus':'');nextI()};
+ $('bY').onclick=()=>ans(true);$('bN').onclick=()=>ans(false);
+ key=e=>{if(e.key==='ArrowRight')ans(true);else if(e.key==='ArrowLeft')ans(false)};
+ nextI();$('gS').textContent=pl(0);
+ timerId=setInterval(()=>{left--;$('bt').textContent=Math.max(left,0);prog(1-left/45);if(left<=0){clearInterval(timerId);
+  const k=t<0?'blitzAll':t+'blitz',rec=setBest(k,pts);if(t>=0&&pts>=10)giveStar(t,'blitz');const s=pts>=18?3:pts>=10?2:pts>=5?1:0;
+  result(s,pl(pts),`${n} odpovědí.${rec?' Nový rekord!':''} ${t>=0&&pts<10?'Na hvězdu potřebuješ 10 bodů.':''} Za chybu jsou −2 sekundy, od 5 správně v řadě 2 body za odpověď.`,'',()=>blitz(t))}},1000)}
+
+/* open questions with checklist */
+const points=a=>a.split(/\s*(?:;|·|\. (?=[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ])|,(?![^()]*\)))\s*/).map(s=>s.trim().replace(/\.$/,'')).filter(s=>s.length>2);
+const OQ=QA.filter(q=>q[2]==='o');
+function openList(){cur=null;game('Otevřené otázky');prog(0);
+ body(`<div class="panel"><p style="margin-top:0">Na testu budou i otevřené otázky. Vyber si jednu, napiš odpověď a pak si odškrtni, co jsi zmínila. Odpověď můžeš zkopírovat a poslat Claudovi do chatu.</p><div class="olist">${OQ.map((q,i)=>`<button data-i="${i}">${P.best['o'+q[0]]!=null?'✓ ':''}${esc(q[4])}</button>`).join('')}</div></div>`);
+ document.querySelectorAll('.olist button').forEach(b=>b.onclick=()=>openQ(OQ[+b.dataset.i],openList))}
+function openQ(q,after){game('Otevřená otázka');prog(0);
+ body(`<div class="panel"><p class="qq">${esc(q[4])}</p><textarea id="oT" placeholder="Napiš odpověď vlastními slovy. Stačí body."></textarea><div class="row" style="margin-top:12px"><button class="pri" id="oS">Ukázat, co tam má být</button></div><div id="oR"></div></div>`);
+ $('oS').onclick=()=>{const pts=points(q[5]);$('oS').disabled=true;
+  $('oR').innerHTML=`<ul class="chk">${pts.map((p,i)=>`<li><label><input type="checkbox" class="pt"><span>${esc(p)}</span></label></li>`).join('')}</ul><p id="oN" class="hint"></p><div class="row"><button id="oC">Zkopírovat pro Clauda</button><button class="pri" id="oD">Hotovo</button></div>`;
+  const upd=()=>{const a=[...document.querySelectorAll('.pt')],c=a.filter(x=>x.checked).length;$('oN').textContent=`Zmínila jsi ${c} z ${a.length} bodů.`;prog(c/a.length);return[c,a.length]};upd();
+  $('oR').addEventListener('change',upd);
+  $('oC').onclick=async()=>{const txt=`KSY otevřená otázka: ${q[4]}\n\nMoje odpověď:\n${$('oT').value.trim()||'(nenapsala jsem)'}\n\nOhodnoť prosím moji odpověď a řekni, co chybí.`;
+   try{await navigator.clipboard.writeText(txt);$('oC').textContent='Zkopírováno'}catch(e){$('oT').value=txt;$('oT').select();$('oC').textContent='Zkopíruj z pole výše (Ctrl+C)'}};
+  $('oD').onclick=()=>{const[c,n]=upd();P.best['o'+q[0]]=c;addXP(5+c*2);after()}}}
+
+/* big test: 15 quiz questions from all topics, then one open question */
+function bigTest(){cur=null;const list=shuf(G.flatMap((g,t)=>g.m.map(m=>({m,t})))).slice(0,15);
+ quiz(0,list,'Velký test');
+ const oq=OQ[Math.random()*OQ.length|0];
+ const orig=$('gBody');const obs=new MutationObserver(()=>{if($('rB')&&$('gT').textContent==='Velký test'){obs.disconnect();$('rB').textContent='Otevřená otázka';$('rB').onclick=()=>openQ(oq,home)}});obs.observe(orig,{childList:true})}
+
+/* weakest topic = fewest stars, then lowest number */
+function weakest(){let b=0,bs=9;G.forEach((g,t)=>{const s=starsOf(t);if(s<bs){bs=s;b=t}});return b}
+
+let key=null;
+addEventListener('keydown',e=>{if($('v-game').classList.contains('hide')||/TEXTAREA|INPUT/.test(e.target.tagName))return;key?.(e)});
+$('tg').onclick=e=>{const b=e.target.closest('[data-t]');if(b)topic(+b.dataset.t)};
+$('modes').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;key=null;({sheet,cards,quiz,match,blitz})[b.dataset.m](cur)};
+document.querySelector('[data-home]').onclick=home;$('logo').onclick=home;
+$('gBack').onclick=()=>{key=null;cur==null?home():topic(cur)};
+$('cont').onclick=()=>topic(weakest());
+$('goBig').onclick=()=>{key=null;bigTest()};$('goOpen').onclick=()=>{key=null;openList()};$('goBlitzAll').onclick=()=>{key=null;cur=null;blitz(-1)};
+$('reset').onclick=e=>{const b=e.target;if(b.dataset.c){P={xp:0,days:[],best:{},stars:{},cards:{}};save();home()}else{b.dataset.c=1;b.textContent='Opravdu? Klikni znovu'}};
+home();
+}
+</script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
+</body>
+</html>
